@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-20 18:36:41 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 93f591ae92cc59717526787dbbf688b2b80fb704694dab58c7f03efbc97dd62c
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-20 18:36:40 UTC (signed by DigiCert, serial 0xD1694F6840CA1339DEC86E69F04F13B0; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-20 18:36 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #980967 at 2026-12-20 18:45:50 UTC (block hash 00000000000000000001574bdee24f5743b96a75943ec6498a1516a7e7a3675c; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 93f591ae92cc59717526787dbbf688b2b80fb704694dab58c7f03efbc97dd62c) at 2026-12-20 18:36:40 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): grh_real_multiplication_abelian_varieties_v1.pdf.tsr certifies grh_real_multiplication_abelian_varieties_v1.pdf (SHA-256 420cd8ca55093c262e064bb18b5453f2738f15e34c688daf52e7da699ca00bc7) at 2026-12-20 18:36:40 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 93f591ae92cc59717526787dbbf688b2b80fb704694dab58c7f03efbc97dd62c) — Pending Bitcoin confirmation — submitted 2026-12-20 18:36 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): grh_real_multiplication_abelian_varieties_v1.pdf.ots certifies grh_real_multiplication_abelian_varieties_v1.pdf (SHA-256 420cd8ca55093c262e064bb18b5453f2738f15e34c688daf52e7da699ca00bc7) — Pending Bitcoin confirmation — submitted 2026-12-20 18:36 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 93f591ae92cc59717526787dbbf688b2b80fb704694dab58c7f03efbc97dd62c) — Confirmed in Bitcoin block #980967 at 2026-12-20 18:45:50 UTC (block 00000000000000000001574bdee24f5743b96a75943ec6498a1516a7e7a3675c).
+- OpenTimestamps (.ots): grh_real_multiplication_abelian_varieties_v1.pdf.ots certifies grh_real_multiplication_abelian_varieties_v1.pdf (SHA-256 420cd8ca55093c262e064bb18b5453f2738f15e34c688daf52e7da699ca00bc7) — Confirmed in Bitcoin block #980967 at 2026-12-20 18:45:50 UTC (block 00000000000000000001574bdee24f5743b96a75943ec6498a1516a7e7a3675c).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
