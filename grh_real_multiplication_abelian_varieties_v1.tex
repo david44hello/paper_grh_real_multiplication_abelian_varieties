@@ -1,0 +1,1436 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs,bm,enumitem,booktabs}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{
+  pdftitle={Generalized Riemann Hypothesis Proven for Abelian Varieties with Real Multiplication over Totally Real and CM Fields},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\F}{\mathbb{F}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Ad}{Ad}
+
+\title[GRH for Abelian Varieties with Real Multiplication]{Generalized Riemann Hypothesis Proven for Abelian Varieties with Real Multiplication over Totally Real and CM Fields}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G10; Secondary 11F80, 11M26, 14C25}
+\keywords{abelian varieties, real multiplication, Sato--Tate conjecture, strong Tate conjecture, generalized Riemann hypothesis}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25459805}{First version: December 20, 2026}.\footnotemark[1]\quad This version: December 20, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove joint Sato--Tate equidistribution for finite families of
+abelian varieties over a totally real or CM number field $F$, each
+with self-adjoint real multiplication of degree equal to its dimension
+defined over $F$. Over every finite extension of $F$, for each fixed
+character and finite Galois condition the prime sum after removal of
+the Haar main term is $O(\sqrt{x}\log x)$. We prove the strong Tate
+conjecture in all codimensions for abelian varieties geometrically
+isogenous to products of these varieties. For pure tensor subquotients
+the normalized incomplete $L$-function divided by its invariant zeta
+factors is holomorphic and nonvanishing on $\Re s>1/2$.
+For factors whose geometric endomorphism algebra is the given
+real multiplication field, we prove holomorphy apart from the exact
+invariant poles and the generalized Riemann hypothesis over $F$ for
+all symmetric powers of the two-dimensional constituents, their
+pairwise Rankin--Selberg products and finite Artin twists through
+totally real or CM Galois extensions of $F$.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
+\end{abstract}
+\footnotetext[1]{Public chronology (all times UTC; \href{https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-20, 18:33 UTC} --- v1 (GitHub): Full PDF and \LaTeX{} source posted publicly (\url{https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/v1}).
+\item \textbf{2026-12-20, 18:35 UTC} --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25459805}{doi:10.5281/zenodo.25459805} (latest version at \href{https://doi.org/10.5281/zenodo.25459804}{doi:10.5281/zenodo.25459804}).
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\footnotetext[3]{Polished version of paper forthcoming.}
+
+\section{Introduction}
+
+Real multiplication separates the first homology of a
+$g$-dimensional abelian variety into $g$ planes over the complex
+numbers. At a good prime each plane has two normalized Frobenius
+eigenvalues on the unit circle, with product one. The planes are
+observed at the same prime. They can repeat up to a quadratic twist,
+and even distinct complex multiplication characters can satisfy
+multiplicative relations. The joint law has to detect these relations
+as well as the prime's Frobenius in a given finite Galois extension.
+
+Our results have three parts.
+\begin{enumerate}[label=(\roman*)]
+\item Theorem~\ref{cmp:joint} gives the joint law with a square-root
+error up to one logarithm for fixed characters. The varieties start
+over a common totally real or CM field, but the primes may be taken
+over any finite extension, including fields of mixed signature.
+\item Theorems~\ref{cmp:comparison} and~\ref{cmp:tate} compare the
+order of the pole, the dimension of the Galois fixed space and the
+rank of the cycle classes. The analytic comparison extends to pure
+tensor subquotients that are realized only after a finite extension.
+\item Theorem~\ref{fin:completed} gives the completed assertion in the
+scope of the abstract. It includes repeated factors, and either
+symmetric exponent can be zero. We make no assertion of meromorphic
+continuation of arbitrary many-factor products across the line.
+\end{enumerate}
+
+Chen proved quantitative joint laws for elliptic curves over
+$\Q$ and then over arbitrary number fields
+\cite{ChenQ,ChenEC}. Chen's work on pairs of classical weight-two
+newforms \cite{ChenRM} constructs real multiplication tests
+and proves a zero theorem using two short intervals. We use the
+underlying tests with the entire list of conjugate markings,
+retaining the permutation of the varieties themselves. This gives
+an action of a compact group cut out by the actual local evaluations.
+We transfer the many-interval argument to this group before
+identifying its representations. The resulting prime estimate is
+itself used to identify the joint distribution, including its torus
+relations.
+
+For the last part we use simultaneous potential automorphy
+\cite{Tower,TowerPair}. Brauer induction gives a meromorphic
+quotient, with possible denominator zeros on the critical line.
+Following the pole-exclusion argument for elliptic curves in
+\cite{Goel200}, we use the one-sided estimate for the invariant
+complement over the original field. Its sign excludes poles even
+on that line. The argument depends on keeping the same underlying
+measurement through every finite twist and every power of
+Frobenius.
+
+\section{Measuring several varieties at the same prime}\label{pr:section}
+
+We give the arithmetic construction in some detail. We use two
+different results of Chen. The restriction construction in
+\cite[Appendices A--F]{ChenRM} permits markings by totally real
+fields of arbitrarily large degree. The argument with profiles
+on many intervals in \cite[\S12]{ChenEC} gives quantitative
+bounds for \emph{all} matrix coefficients once one has the required
+transport and interpolation. In applying the first construction
+we must allow the variety itself to move under a change of embedding.
+In applying the second argument we must make it on the group actually
+generated by the measurements. In particular, no independence between
+the different real embeddings is built into this construction.
+
+\subsection{The finite data}
+Let $F$ be a number field. For this section its signature is immaterial.
+A marked object consists of an abelian variety $X/F$ of dimension $d$,
+a symmetric rigidified ample line over $F$, an action of a totally real field
+$E$ of degree $d$ by rational endomorphisms over $F$ fixed pointwise
+by the associated Rosati involution, and a real embedding $\sigma$ of $E$.
+We use any finite list of marked objects, indexed by $i$, allowing
+repetitions, including different markings of one variety.
+If necessary adjoin an unused elliptic curve to make the list nonempty.
+For a polarization over $F$ we may take a symmetric line
+representing a positive multiple of it, by pulling back the
+Poincar\'e bundle along the graph of the polarization and
+symmetrizing. This leaves the Rosati involution unchanged.
+Fix coefficient identifications
+$\overline{\Q}_\ell\simeq\C$. With a fixed choice of the common
+Tate twist, the covariant Tate module at the selected embedding
+is a symplectic plane with similitude the cyclotomic character.
+We work with arithmetic Frobenius on this plane. For cohomology the
+inverse transpose action and geometric Frobenius give the same
+normalized eigenvalue convention.
+
+Let $L/\Q$ be a finite Galois extension containing $F$, the finite
+fields of definition needed below, and any further prescribed finite
+extension of $\Q$. Write $\Sigma=\Gal(L/\Q)$, and put
+$\Sigma_D=\Gal(L/D)$ for $D\subset L$. Enlarge $L$ to define all
+geometric endomorphisms of the objects. Label the conjugates of
+each object separately by $\Sigma/\Sigma_F$, even for isomorphic
+objects. The union of these lists is denoted by $I$. The notation
+$i$ also denotes the original label of an object, over the identity
+embedding. Write $X_j$ for the object with label $j$. The action,
+polarization and line bundle move with the label. The abstract field
+and its selected real embedding remain fixed within each list.
+
+For each $j$ put $C_j=\End^0_{E_j}(X_{j,\overline{\Q}})$, the
+centralizer of its real multiplication. If $C_j$ is quadratic
+imaginary over $E_j$, choose one of its two embeddings above the
+specified real embedding, thus ordering the two lines on the plane.
+The ordering can be made separately at each label. Galois acts on
+these algebras through $\Sigma$.
+
+\begin{proposition}\label{pr:measurement}
+Outside a finite set of rational primes there are local random
+elements $h_p$ of a compact matrix group $H$ with a surjection
+$H\to\Sigma$. Write $H_D$ for the inverse image of $\Sigma_D$.
+The following properties hold.
+\begin{enumerate}[label=(\roman*)]
+\item The group acts by unit quaternion blocks on the planes
+labelled by $I$, permuting the planes through $\Sigma$. Write $V_i$
+for the resulting representation of $H_F$ on the original plane.
+On a plane with the ordered lines above, $H_F$ permutes these lines
+by the action on $C_i$.
+\item At a local evaluation there is a place $w$ of $L$ over $p$
+with arithmetic Frobenius $a$ equal to the finite label of $h_p$.
+For $F\subset D\subset L$, each orbit of $a$ on $\Sigma/\Sigma_D$
+corresponds to a place $v$ over $p$ in $D$. If $x\Sigma_D$ belongs
+to this orbit, then $v=(x^{-1}w)|_D$ and its residue degree $f_v$
+is the length of the orbit. For any lift $\widetilde x\in H$,
+\[
+             h_v=\widetilde x^{-1}h_p^{f_v}\widetilde x\in H_D
+\]
+is well defined up to $H_D$-conjugacy. Its finite label is the
+corresponding Frobenius at $v$. In every $V_i$ it has the
+characteristic polynomial of the arithmetic Frobenius at $v$
+divided as an operator by $\sqrt{q_v}$, where $q_v=Nv$.
+When the return preserves the ordered lines the eigenvalues agree
+on the specified lines, using the indicated place and coset
+representative. These assertions hold simultaneously and hence
+also for all powers.
+\item The elements come from a marked restriction family as in
+\cite[Definition 4.1]{ChenRM} in an ambient compact group.
+The closed group generated by the supports is $H$. All eigenvalues
+of support elements at each prime in the ambient embedding are
+algebraic. Any finite set of primes may be excluded before forming $H$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We describe first the input from the construction of marked
+restriction families. At a prime we use one local evaluation
+$\omega$ throughout. We recall carefully which parts of the
+construction precede the specialization to modular varieties.
+
+Take the marked types $X_j$ with horizontal conjugates $X_j[g]$
+on colour $g\in\Sigma$. Thus $X_j[g]$ is the conjugate object
+identified with $X_{gj}$, with the same abstract $E_j$-action.
+Use the full family of \cite[Proposition A.4]{ChenRM} on one scalar
+restriction, with disjoint auxiliary axes for each type. Here the
+top dimension multiplier on a block is the determinant at the
+marked embedding by (A.1) there, since the polarized first homology
+has rank two over $E_j$. The other real embeddings have fixed
+positive limiting widths. The section and jet construction is over
+a fixed number field (\S A.2 there). In the finite cover construction
+one keeps all branches for each actual factor (\S\S A.3--A.4).
+One takes the common field of colours to contain the coefficients of
+all the conjugates. The labels in a finite table of auxiliary
+points can require a finer field. In the local comparison at $p$
+use the unramified labels of \cite[\S F.2, (F.8)]{ChenRM}
+in a finite normal refinement unramified at $p$. This choice
+depends on the table and $p$. Let $\widehat a$ be Frobenius there
+above $a$ and let $\rho'$ lift the coarse colour $g'$. For a gap
+of $k\log p$ take $\rho=\widehat a^k\rho'$, so $g=a^k g'$.
+If $P=\widehat a^kP'$ the two vertical labels agree:
+\[
+                      \rho^{-1}P=(\rho')^{-1}P'.
+\]
+This holds for the full inverse images under the dyadic
+multiplications as in (F.8) there. The same conjugation moves the
+defining equations, polarization, field action and coordinates
+(\S\S A.5, A.9 and D.1 there). On colour $g$ this identifies
+both sides of the matching on $X_j[g]$, so the diagonal test
+in \S D.4 is on one variety. No isogeny to a distinct conjugate
+is needed. The polarization degree and the abstract marked widths
+are unchanged. Use the strict interpolation and ampleness margins
+of Proposition D.4 also at half widths for the extra trials, as
+in \S E.3, increasing the physical widths for the finite list.
+The refinements do not enter the finite phase coordinate. As in
+the proof of Proposition 6.1 there, only the original finite
+data and the fixed field of colours contribute to prime exclusions.
+
+More explicitly, Propositions B.1 and C.5 (Appendix~C, p.~45) of \cite{ChenRM} give
+the common filtration and quaternion tests for this list.
+Lemmas D.5--D.7 and Appendix E there give joint Borel phase
+projections with the specialization and integrated affine cost
+bound (4.3) there. One uses separate trial axes for each colour
+and type, as in \S E.1. The phase of a horizontal conjugate for
+vertical index $j$ on colour $g$ will be denoted by $\gamma_{g,j}$.
+The comparison of graphs, Proposition F.1 there, gives for each
+fixed abstract marking quaternion coordinates $b$ on ordinary
+homomorphisms and $b_\omega$ on special-fibre homomorphisms
+linear over the chosen embedding. They preserve composition,
+the adjoint, identities and reduction of ordinary maps. All maps
+used within one marking are linear for that marking. In particular
+we never need a quaternion attached to an isogeny between
+different real embeddings. Isomorphic copies at different labels
+can be identified by the quaternion of the ordinary identification.
+These are identities of the common comparison, by the ordered
+product calculation following (F.5) there.
+
+Write $\Phi_{a,j}:\overline X_j\to\overline X_{aj}$ for the
+relative $p$-power Frobenius on the special fibres and set
+\[
+             r(a,j)=p^{-1/2} b_\omega(\Phi_{a,j}).
+\]
+These are unit quaternions since
+$\Phi_{a,j}^\dagger\Phi_{a,j}=p$. Let $u(g,j)$ be the ordinary unit
+of the identification $X_j[g]\to X_{gj}$. Use the matrix of a
+unit quaternion $z+w\mathbf j$ in the convention
+$\left(\begin{smallmatrix}z&w\\-\bar w&\bar z\end{smallmatrix}\right)$.
+Place the following single block in each row $j$ of a phase matrix
+$k_g$, and in each column $j$ of the local matrix $U$, respectively:
+\[
+        (k_g)_{j,gj}=\gamma_{g,j}u(g,j)^{-1},
+        \qquad U_{aj,j}=r(a,j).
+\]
+Include $g^{-1}$ and $a$, respectively, on a further finite
+coordinate, represented by the regular permutation matrices.
+The ambient group consists of all such block permutations with
+arbitrary unit blocks and the given finite coordinate. For
+$g=ag'$, naturality of the relative Frobenius gives, in the
+coordinates of (F.6) of \cite{ChenRM},
+\[
+        r(a,g'j)u(g',j)=u(g,j) r^{(1)}_{a,g',j}.
+\]
+Thus (F.7) there says exactly that
+\[
+              (g^{-1},k_g)(a,U)=((g')^{-1},k_{g'}).
+\]
+The same calculation iterates by composition, giving multiplication
+by $h_p^m$ for a crossing of $m$ steps, with $h_p=(a,U)$.
+Proposition F.2 there applies on all allowed durations jointly.
+The thickness inclusion (4.2) of that paper follows from its
+local thickness comparison with
+\cite[Definition 6.25(9), (6.4) and Lemma 6.55(1)]{OAI}, as in
+\cite[\S5.4]{ChenRM}. For a gap of $k\log p$ the duration
+per unit increase of thickness is $(\log p)\exp(\inf I_0)$
+for the earlier interval $I_0$, independently of $k$. The
+crossings commute with cutting, and one restricts their dual
+inclusions to the corresponding phase cells in a common slot.
+Changing coordinates here is real linear
+on each of finitely many colours. The integrated cost bound
+passes to the new coordinates by the per-colour bound of
+\cite[\S E.3]{ChenRM} and finite subdivision by the colour
+projections (see also the change of coordinates in \S5.4 there).
+This proves the marked-family assertion using the appendices,
+without invoking the newform hypothesis of its Proposition 6.1.
+
+Let $H$ be the closed group generated by the supports. Its projection
+to $\Sigma$ meets every conjugacy class by Chebotarev. A proper
+subgroup cannot do so: every element would have a fixed point on
+its cosets, the identity more than one, contradicting the average
+of one fixed point. For $c\in C_j$, naturality gives
+\[
+               r(a,j)b(c)=b(ac)r(a,j).
+\]
+These relations survive multiplication, inversion and closure.
+In the quadratic case identify the ordinary field on the selected
+plane with diagonal matrices via the ordered embeddings. This is
+possible by conjugation by a unit quaternion, since the image of a
+normalized imaginary generator is a unit imaginary quaternion.
+Use the same basis change at both ends of each incident arrow.
+This proves the assertion on the lines.
+
+A cycle returning to a label has block product
+$q^{-1/2} b_\omega(\Pi)$ with $\Pi$ the corresponding Frobenius
+endomorphism and $q$ the cardinality for that return. The
+symplectic adjoint on the Tate plane is the adjugate.
+Consequently both normalized matrices have determinant one and trace
+$\sigma_j(\Pi+\Pi^\dagger)/\sqrt q$ by (F.1) of \cite{ChenRM}.
+If the return commutes with the quadratic field, its centralizer
+in $\End^0_{E_j}(\overline X_j)$ on the special fibre is that
+field itself. Indeed the centralizer on each Tate plane has
+dimension two, and faithfulness after scalar extension bounds the
+dimension over $\Q$ by $2[E_j:\Q]$, already attained by the field.
+Thus the ordered eigenvalues also agree. The same argument works
+for a multiple of a first return. At fixed $p$ the resulting
+characteristic polynomials for all the cycles range over a finite
+set of algebraic polynomials. The block permutation has eigenvalues
+given by roots of the eigenvalues of the cycle products. This proves
+algebraicity on supports by closedness.
+
+Finally the decomposition group at $w$ is generated by $a$.
+The coset description of primes follows, and changing the lift or
+moving along the orbit changes the return by conjugacy in $H_D$.
+On the original plane the conjugation by $\widetilde x$ identifies
+the return to $xi$ with the Frobenius polynomial at $(x^{-1}w)|_D$.
+It carries the line with embedding $\lambda$ at $i$ to that with
+embedding $\lambda\circ x^{-1}$ at $xi$, by the endomorphism
+relation just proved. This accounts for any reversal of the chosen
+order. The comparison applies to each power that fixes the lines,
+including the square of an interchanging return. Representatives
+and lifts may be fixed in advance on the finite coset sets to make
+the return construction measurable. All exclusions may be made
+before the argument.
+\end{proof}
+\subsection{A many-interval estimate on the generated group}\label{pr:sums}
+
+Write $\mathcal P$ for the retained rational primes. We use
+Haar probability throughout. The following is the version of
+\cite[Theorem 12.1]{ChenEC} needed here. The group in that theorem
+is constructed from elliptic curves. We give the argument transferring
+its estimates to the group of Proposition~\ref{pr:measurement}.
+The two-interval conclusion of \cite[Proposition 4.2]{ChenRM}
+by itself would not provide all these estimates.
+
+\begin{theorem}\label{pr:prime}
+Let $U$ be any continuous finite-dimensional unitary representation
+of $H$ without fixed vectors. Put $b(p,j)=\mathbf E_p\Tr U(h_p^j)$
+for $p\in\mathcal P$ and $j\ge1$, and $l=j\log p$. Then
+\begin{align}
+ \Re\sum_{l<X}(X-l)(\log p)b(p,j)e^{-(1/2+i\alpha)l}
+   &\le C_U X\log(2+|\alpha|) \qquad(X\ge1,\ \alpha\in\R),\label{pr:triangle}\\
+ \sum_{p^j\le x}(\log p)b(p,j)&\ll_U\sqrt x\log^2(2x),\qquad
+ \sum_{p\le x}b(p,1)\ll_U\sqrt x\log(2x).\label{pr:sqrt}
+\end{align}
+The series $\sum_{p,j} b(p,j)p^{-js}/j$ converges locally
+uniformly for $\Re s>1/2$, summing the prime terms in increasing
+order. The fixed family and prime exclusions are implicit in constants.
+\end{theorem}
+
+\begin{proof}
+We recall the profile argument, indicating the inputs at the
+level of the restriction family. Use \cite[\S\S4.2--4.3]{ChenRM}
+on the family in Proposition~\ref{pr:measurement}. In particular
+the phase may be taken in $H$: in the ambient group, strip off a
+Borel representative of the right-translation orbit $kH$ by
+multiplying on the left by its inverse. This preserves the right
+transport. The frame lemma \cite[Lemma 11.2]{ChenEC} gives integral
+summands for the orbit projections, so the argument in
+\cite[\S4.2]{ChenRM} gives its integrated affine bound (4.3)
+also in these coordinates. The algebraicity hypothesis at three
+distinct primes holds by Proposition~\ref{pr:measurement}. Thus
+the time and rotation argument there gives (4.5) of \cite{ChenRM},
+including the rank assertion for a union of disjoint intervals.
+This step is important even for connected tori, where one must
+exclude a character tied to a time translation.
+
+Here is the resulting calculus in the notation used below.
+Write $d\kappa=dt\,dg$ on $\R\times H$ and set
+\[
+       m(Q)=\int Q\,d\kappa,\qquad M(Q)=\int e^t Q\,d\kappa .
+\]
+The rank law in the additional age coordinate $u$ is
+$d\kappa\,du$. On a short interval $I$ a profile $Q(t,g)$ with
+values in $[0,b]$ specifies the part $u<Q(t,g)$ of the slot.
+At width $w$ the cost, in units of the common multiplier,
+is $C_w(Q)=wM(Q)+\xi(Q)$ by \cite[(4.4)]{ChenRM}. It measures
+the loss of degree on forming the quotient. Regular profiles
+are those of finite cost. At the full width $w_0=|I|b$ the
+costs are nonnegative and submodular on subgraphs.
+For regular profiles $Q_i$ on disjoint short intervals, put
+$Q=\sum_i Q_i$. Then
+\begin{equation}\label{pr:area}
+ \mathcal R(Q):=\sum_{p,j}(\log p)
+ \int e^t Q(t,g)\mathbf E_p Q(t+j\log p,g h_p^j)\,d\kappa
+ \le m(Q)M(Q)+\sum_i\xi(Q_i).
+\end{equation}
+Indeed at $w=m(Q)>0$ the rank assertion gives a generically
+invertible joint evaluation. Its loss is the right hand side.
+At each prime use the rectangle estimate of
+\cite[Proposition 9.46, proof of (9.43)]{OAI} in precisely the
+form of \cite[\S12.1]{ChenEC}. To check applicability, align
+cells by powers of $(\log p,h_p)$ at one evaluation. They have
+equal mass $m_0$ by translation invariance. In a common larger slot
+the dual packets of thickness $a$ and prefix duration $d$ have
+length $m_0ad$ and are strict under cutting. From an earlier cell
+to any later one, thickness $a+d/\eta_i$ suffices, where
+$\eta_i=(\log p)\inf_{t\in I_i}e^t$ on the earlier cell interval.
+This is exactly the inclusion for every positive power in
+\cite[Definition 4.1(ii)]{ChenRM}. Hence for heights $a_i$
+rounded down along a row in time order, take duration at least
+$\sum_i\eta_i a_i$. One bound works for all rows at the given
+prime since time, height and the number of translates are bounded.
+Pass to the rounded quotients by local surjection. On duals the
+map on each row factors through the sum of its packets, with
+defect at least $m_0\sum_{i<j}\eta_i a_i a_j$ by the cited
+rectangle estimate. The row kernels add directly in the domain
+on duals. Refinement counts each forward pair once with the
+weight at the earlier cell. The resulting integral is measurable
+in $h_p$ so the subdivisions may be chosen at each evaluation.
+This gives the corresponding prime contribution on the
+left of \eqref{pr:area}. There are only finitely many shifts,
+so the global degree inequality gives the claim. The mass-zero
+case is immediate.
+
+We detail how to use the affine bound with oscillating entries.
+This also avoids requiring any differentiability of phase coordinates.
+Fix a sufficiently short length $d<\log 2$, write $I=(T,T+d)$,
+$b=4e^{-T/2}$ and $w_0=db$. For each signed real or imaginary
+part $v$ of an entry of $U$ there is a common $\eta>0$ and a
+random regular profile on $I$ with mean
+$b(1/2+\eta v(g))$ and expected $C_{w_0}$ bounded independently
+of $T$. Indeed apply \cite[Lemma 3.2 and the first paragraph of
+\S4.4]{ChenRM} to the affine tests on $H$, multiplying their
+height by four and taking the cost at the corresponding full
+width. The lemma uses only polynomial approximation, polarization
+and averaging clipped affine levels. The cost estimate follows
+directly from (4.3) there since $e^T b^2=16$. More explicitly,
+one uses a finite list of affine functions and bounded densities
+on bounded threshold ranges, and the empty and full profiles.
+The same assertion for $v=0$ follows by mixing the two constants.
+
+For any such profile $P$, deterministic or random, and any
+partition of $I$ into $n$ subintervals $J$, we have
+\begin{equation}\label{pr:split}
+ \sum_J C_{w_0}(P1_J)\le C_{w_0}(P)+O_d(\log(2n)).
+\end{equation}
+Apply submodularity successively to the current subgraph and
+the full height on the next $J$. The meets give the restricted
+profiles, while the successive joins end at the full slot.
+The full-height costs on $J$ sum to $O_d(\log(2n))$ by the
+slot estimate \cite[(6.2)]{OAI} as applied in
+\cite[(12.5)]{ChenEC}: a piece costs $O_d(|J|(d+\log(2/|J|)))$.
+This proves \eqref{pr:split}. We use the cost at the original
+width as an upper bound for each $\xi$.
+
+Now fix $A(t,g)$ equal to a real or imaginary part of
+$e^{-i\alpha t} U_{ij}(g)$. Independently on each consecutive
+interval of length $d$ starting at zero, we produce a profile
+whose mean, for some fixed $\epsilon>0$, is
+\[
+              P(t,g)=1_{(0,X)}(t)e^{-t/2}(1+\epsilon A(t,g)).
+\]
+On each interval first draw one profile for each of the finitely
+many $v$ above. Split into $O_d(1+|\alpha|)$ pieces with
+$|\alpha|\,|J|\le1$, also cutting at $X$. Express
+$A=d_1(t)v_1(g)+d_2(t)v_2(g)$ with real and imaginary
+entries and signed sines or cosines. On $(a,c)=J$ choose the
+signed entry $\operatorname{sgn}(d_i(a))v_i$ with probability
+$|d_i(a)|/4$, or use $\operatorname{sgn}(d_i'(y))v_i$ after
+$y\in J$ with probability density $|d_i'(y)|/4$, using $v=0$
+before $y$. These mutually exclusive choices have total probability
+at most one. Use $v=0$ on the remainder. The selected entry has
+mean $A/4$. Independently retain the profile only on a random
+prefix with survival probability $e^{-(t-T)/2}/2$ on $I$,
+and cut it at $X$. This gives the claimed mean with
+$\epsilon=\eta/2$. All extra cuts are independent of the initial
+profile draws. On their common refinement, sum the nonnegative
+costs over the entire finite list to bound the costs of the selected
+pieces. By \eqref{pr:split} the expected bound per interval is
+$O_U(\log(2+|\alpha|))$.
+
+Apply \eqref{pr:area} and take expectations. Each lag connects
+different intervals by $d<\log 2$, so the left hand side averages
+to $\mathcal R(P)$. The same-interval correction to $m(P)M(P)$
+is $O_U(X)$ since the mass and moment per interval are bounded
+by constants times $e^{-T/2}$ and $e^{T/2}$ respectively. All
+linear terms in $A$ vanish by $U^H=0$. For the constant term
+$P_0=1_{(0,X)}e^{-t/2}$, the scalar rectangle estimate
+\cite[Lemma 11.13, (11.8)]{OAI} gives
+$m(P_0)M(P_0)-\mathcal R(P_0)=O(X)$.
+Sum over the real and imaginary parts of all entries.
+The quadratic correlations sum to
+$\Re(e^{-i\alpha l}\Tr U(h_p^j))$ by unitarity and the overlap in
+time has length $X-l$. This proves \eqref{pr:triangle}.
+
+For clarity, the Fourier extraction of \cite[\S12.3]{ChenEC}
+applies without change. Twice the real part in \eqref{pr:triangle}
+divided by $X$ has no frequency in $(-\log 2,\log 2)$.
+Convolution with a nonnegative Schwartz function at least one
+on $[-1,1]$ with Fourier support in that gap therefore vanishes.
+The one-sided bound then gives an absolute integral
+$O_U(\log(2+|Y|))$ on each $[Y-1,Y+1]$. Test against the
+Fourier transform of a smooth function supported on positive
+arguments and send $X$ to infinity. To sum through $x$, use
+$e^{t/2}$ cut off below $\log 2$ and across an interval of radius
+$1/(10\lfloor x\rfloor)$ around $\log(\lfloor x\rfloor+1/2)$.
+As in that proof, the Fourier transform is bounded by
+$O(\sqrt x(1+|y|)^{-1}(1+|y|/x)^{-2})$ by integration by parts.
+Summing the unit interval bounds yields the first estimate in
+\eqref{pr:sqrt}. The powers $j\ge2$ cost $O_U(\sqrt x)$ by
+Chebyshev's estimate. Partial summation gives the second
+estimate and the series assertion.
+\end{proof}
+
+\begin{corollary}\label{pr:field}
+Let $W$ be a continuous finite-dimensional unitary representation
+of $H_D$ without fixed vectors. For $v$ above retained rational
+primes set $b(v,j)=\mathbf E\Tr W(h_v^j)$, with $h_v$ as in
+Proposition~\ref{pr:measurement}. Then, for $y=j\log q_v$,
+\begin{equation}\label{pr:fejer}
+ \Re\sum_{y<X}(X-y)(\log q_v)b(v,j)e^{-(1/2+i\alpha)y}
+       \le C_W X\log(2+|\alpha|).
+\end{equation}
+Both estimates \eqref{pr:sqrt} and the series assertion hold with
+$p$ replaced by $q_v$ and sums over places. In particular the
+exponential of this series is a holomorphic unit for $\Re s>1/2$.
+For general $W$ one subtracts $\dim W^{H_D}$ from every power
+trace. The assertions are stable under finitely many further
+omissions.
+\end{corollary}
+
+\begin{proof}
+First remove the trivial summands over $D$. The induced
+representation of $H$ then has no fixed vectors by Frobenius
+reciprocity. On the orbit of length $f_v$, a power $a$ of $h_p$
+contributes zero unless $f_v\mid a$, and otherwise contributes
+$f_v\Tr W(h_v^{a/f_v})$. This gives the stated sums for prime
+powers with the factor $\log q_v=f_v\log p$, before and after
+averaging. Remove higher powers using the same bound as above
+with the number of places over a prime bounded by $[D:\Q]$.
+The series identity follows also by division by $a$ in the orbit
+formula. Finitely many omissions cost $O_W(X)$ in \eqref{pr:fejer}
+by geometric summation and do not affect any other assertion.
+\end{proof}
+\section{Comparison on the base field and on finite extensions}\label{cmp:section}
+
+Let $F$ be totally real or CM. For each member $A$ of our finite family over
+$F$, fix a totally real field $E$ of degree $\dim A$ acting over $F$ by
+endomorphisms up to isogeny, self-adjoint for the given polarization.
+The fields $E$ can vary. Fix a rational prime $\ell$ and a coefficient
+isomorphism $\overline{\Q}_\ell\simeq\C$. Write $\Gamma_D$ for the absolute
+Galois group of a finite extension $D/F$ and $\chi_\ell$ for the cyclotomic
+character. We use arithmetic Frobenius on the rational Tate module and
+geometric Frobenius on its dual $H^1$. At a good place $v$ write $q_v=Nv$.
+
+\subsection{Planes and the connected group}
+Use one index $i$ for each pair consisting of a member of the family
+and an embedding of its field $E$. Write $W_i$ for the resulting plane of
+the covariant Tate module over $\overline{\Q}_\ell$, and $V_i$ for the
+measured plane of Proposition~\ref{pr:measurement}.
+
+\begin{lemma}\label{cmp:plane}
+Each $W_i$ belongs to a compatible system with determinant $\chi_\ell$
+and two adjacent Hodge--Tate weights, those of the Tate module of an
+elliptic curve. The dual has weights $\{0,1\}$ in the cohomological
+convention. For each $A$ exactly one of the following holds.
+\begin{enumerate}
+\item The geometric centralizer of $E$ in $\End^0(A_{\overline F})$ is $E$.
+All its planes are strongly irreducible with connected derived group
+$\SL_2$. Over a CM extension they give weight-two systems as in
+\cite[Theorem C]{Tower} in cohomological convention.
+\item The centralizer is a totally imaginary quadratic extension of $E$.
+The variety is CM. On each plane the two eigenlines for that extension
+are preserved or interchanged according to the same sign character of
+$\Gamma_F$, possibly trivial.
+\end{enumerate}
+No simplicity hypothesis on $A$ is needed.
+\end{lemma}
+
+\begin{proof}
+Rational homology has rank two over $E$. The alternating pairing is
+orthogonal across embeddings by self-adjointness, so on each plane the
+determinant is the multiplier. Complex conjugation on Betti cohomology
+interchanges the two Hodge summands at each real embedding of $E$.
+The compatibility checks in \cite[Appendix D.2]{Tower} apply here:
+the traces of Frobenius composed with an $E$-basis of endomorphisms
+recover the separate traces by the trace pairing, and comparison with
+de Rham cohomology respects the idempotents. Good reduction gives
+crystallinity away from a fixed finite set. These checks do not use
+the size of the geometric endomorphism algebra.
+
+By \cite[Theorem 1.1]{CmpMT}, the connected algebraic monodromy
+group on the product of the family is the Mumford--Tate group after
+extending scalars. In particular it is reductive, contains the weight
+scalars, and its commutant on each variety is the geometric endomorphism
+algebra after scalar extension. Indeed rational Hodge endomorphisms of
+first homology are precisely the rational endomorphisms of the complex
+abelian variety, by the description by complex tori, and homomorphisms
+between abelian varieties are unchanged under algebraically closed
+field extension.
+
+Let $B$ denote the centralizer in the lemma. On a plane the commutant
+of the connected group is $B\otimes_{E,i}\overline{\Q}_\ell$.
+It has dimension one or two: in the reducible case the characters
+are distinct by the Hodge cocharacter. A one-dimensional commutant
+gives irreducibility on every open subgroup. A connected reductive
+group acting irreducibly in dimension two contains $\SL_2$ by the
+classification of subalgebras of $\mathfrak{sl}_2$.
+In the other case $B$ is quadratic \'etale over $E$. Each nonzero
+element acts invertibly, since its image in rational homology is an
+$E$-subspace with even dimension at every real embedding by Hodge
+symmetry. Thus $B$ is a field. On each real plane it commutes with
+the complex structure, so it is totally imaginary. Its two embeddings
+above $i$ give the asserted lines, and Galois acts on $B$ over $E$.
+\end{proof}
+
+For the rest of the comparison work on the double cover
+\[
+ \widetilde\Gamma_D=\{(\sigma,z):\sigma\in\Gamma_D,\ z^2=\chi_\ell(\sigma)\}.
+\]
+Write $U_i(\sigma,z)=z^{-1}W_i(\sigma)$. Use the lift with
+$z=\sqrt{q_v}>0$ at arithmetic Frobenius. A weight-$w$ cohomological
+tensor $M$ will be read on this cover as
+\[
+ M^\mathrm{n}(\sigma,z)=z^{-w}M^\vee(\sigma).
+\]
+Thus its traces at positive lifts are the normalized geometric traces
+on $M$, also for negative weights.
+
+Among non-CM planes take one representative from each class of
+projective equivalence on some open subgroup, say $r$ representatives.
+Two such projectively equivalent planes differ over $F$ by a quadratic
+character, allowing the trivial character. Indeed, after conjugating,
+their projective actions agree on a normal open subgroup. Its image
+is Zariski dense in $\operatorname{PGL}_2$, so its centralizer there is
+trivial. Conjugation by each Galois element gives equality of the
+projective actions on $\Gamma_F$. Equality of determinants gives the
+assertion. We retain all $c$ CM planes, in ordered eigenbases. Enlarge
+$L$ before measurement to contain all finite data, including these
+quadratic characters, the fields of definition of the geometric
+endomorphisms and the field making the algebraic monodromy of the
+product connected. We will specify one further finite enlargement
+below. In a CM coordinate write $\epsilon_i$ for its sign on $\Sigma_F$.
+
+Let $K_D$ be the complex Zariski closure of the normalized actions of
+$\widetilde\Gamma_D$ on the selected $r+c$ planes together with the label
+in $\Sigma_D$. Its ambient group is
+\[
+ \SL_2(\C)^r \times N_{\SL_2}(\mathbb G_m)^c \times \Sigma_D ,
+\]
+where each $\mathbb G_m$ is diagonal. We use this notation for the
+algebraic group, and write $K_D^\mathrm{c}$ for a maximal compact form.
+
+\begin{lemma}\label{cmp:kernel}
+The kernel of $K_D\to\Sigma_D$ is connected and equals
+\[
+ K_L=\SL_2(\C)^r\times T
+\]
+for a subtorus $T\subseteq\mathbb G_m^c$. The analogous image of $H_L$
+on the selected measured planes is exactly $\SU(2)^r\times T^\mathrm{c}$,
+where $T^\mathrm{c}=T\cap (S^1)^c$.
+\end{lemma}
+
+\begin{proof}
+For the algebraic assertion first keep all planes. On the connected
+monodromy group over $L$ the multiplier has a cocharacter section
+from the Hodge cocharacter or its inverse. Its kernel is therefore
+connected, since multiplication by the section identifies the group
+as a variety with the kernel times $\mathbb G_m$.
+The normalized closure is this kernel: both lifts of a dense subgroup
+are dense in the double cover obtained by extracting the square root
+of the multiplier (the covering map is finite and open), and division by the corresponding weight scalar
+maps that cover onto the kernel. Projection to the selected planes
+preserves connectedness. The label has finite image and its kernel
+comes precisely from $\widetilde\Gamma_L$.
+
+The connected derived group projects onto each non-CM $\SL_2$.
+A subdirect Lie algebra of a sum of simple copies of
+$\mathfrak{sl}_2$ is a sum of diagonal copies up to automorphisms:
+its radical maps to zero and each projection is nonzero on exactly
+one simple ideal. An identified pair would have conjugate projective
+actions over $L$, since automorphisms of $\mathfrak{sl}_2$ are inner.
+This contradicts the choice of representatives. The CM projections
+are abelian over $L$, giving the first product formula.
+
+For the compact assertion the finite label of $H$ is onto $\Sigma$:
+it meets every conjugacy class by Chebotarev, and a proper subgroup
+misses a class by the fixed-point average on its cosets. Hence $H_L$
+has finite index in every $H_D$. For each non-CM plane choose in
+advance a CM overfield $U$ of $F$ on which the fourth symmetric
+power is cuspidal automorphic, by Lemma~\ref{cmp:plane} and
+\cite[Theorem C]{Tower}, starting over $F(\sqrt{-1})$ if necessary.
+Include all these fields in $L$. The measured $\Sym^4 V_i$ has
+no $H_U$-invariants. In fact Proposition~\ref{pr:measurement} matches
+its local powers with those of the corresponding unitary cuspidal
+representation. By Corollary~\ref{pr:field} its incomplete Euler
+product has pole order at one equal to the dimension of the fixed
+space, after splitting off the fixed space. The cuspidal product is
+holomorphic at one by \cite[Theorem F(1)]{TowerPair} with the
+trivial rank-one test.
+
+The image of $H_U$ on $V_i$ cannot be finite: this would force
+$(\Tr W_i)^2/\chi_\ell$ to take only finitely many values at
+Frobenius elements over $U$, hence everywhere by Chebotarev,
+contrary to the algebraic group just computed. A proper positive
+dimensional closed subgroup of $\SU(2)$ normalizes a circle
+(its Lie algebra has dimension one), and in diagonal coordinates
+fixes $x^2y^2$ in the fourth symmetric power. Thus the image is
+$\SU(2)$, also on the identity component of $H_L$.
+An identified pair of Lie algebra factors there would give a
+diagonal pair in the projective groups. Its normalizer is the same
+diagonal after conjugation. Thus the two squared normalized traces
+would agree throughout $H_L$, hence on actual Frobenius elements
+over $L$ and on $K_L$ by Chebotarev. This contradicts the first
+product formula. The connected compact derived image therefore
+contains $\SU(2)^r$ with trivial CM projections.
+
+Finally compare the characters of $(S^1)^c$ trivial on the two
+torus images. For an integral monomial trivial on $T$, its value
+on every measured return over $L$ is one by the ordered-line
+assertion of Proposition~\ref{pr:measurement}. If nontrivial on
+$H_L$, this would contradict the prime bound of
+Corollary~\ref{pr:field} and the prime ideal theorem.
+Conversely a monomial trivial on the measured image is one at
+all these Frobenius elements. Its square descends past the double
+cover and is trivial by Chebotarev. Connectedness of $T$ removes
+the square. Closed subgroups of a torus are determined by their
+annihilators, proving the assertion even for a potential finite
+component of the measured torus image.
+\end{proof}
+
+\subsection{Recovering representations on every component}
+
+We compare even the components on which several CM planes interchange
+their lines. Traces alone on these planes would give no information
+about the relative phases of their antidiagonal entries.
+
+\begin{lemma}\label{cmp:sign}
+Let $\lambda\in X^*(T)$ and let $\Delta\subseteq\Sigma_D$ be its
+stabilizer. Put $E'=L^\Delta$. A monomial in the ordered lines
+preserved by $\Delta$ gives a character on $K_{E'}$ extending
+$\lambda$ on $T$. The same formula gives a character on $H_{E'}$
+with the same restriction on the measured torus.
+\end{lemma}
+
+\begin{proof}
+The restriction $\Z^c\to X^*(T)$ is onto since $T$ is a subtorus.
+Take an integral lift and group its summands by the sign
+$\epsilon_i|_{\Sigma_D}$. The image of each group belongs to
+the corresponding sign eigenspace, since conjugation by an
+antidiagonal block inverts the diagonal torus. Distinct eigenspaces
+are independent over $\Q$. Delete each group with zero image.
+For every remaining group the sign is trivial on $\Delta$:
+otherwise a stabilizing element would negate a nonzero component of
+$\lambda$. As $X^*(T)$ is torsion-free, the deletion preserves the
+integral character. In all surviving coordinates the first line is
+preserved on both inverse images of $\Delta$, so its scalar
+action raised to the chosen integer exponent defines the required
+factor. For $\lambda=0$ take the empty product.
+\end{proof}
+
+Write $B=K_L$. For an algebraic representation $P$ of $K_D$,
+the irreducible types of $B$ are
+\[
+ S_{\mathbf m,\lambda}=
+ \left(\bigotimes_{i=1}^r\Sym^{m_i}\C^2\right)\otimes\lambda,
+ \qquad m_i\geq0,\quad \lambda\in X^*(T).
+\]
+The non-CM coordinates are fixed as labels over $F$, and conjugation
+on each $\SL_2$ is inner. Thus the stabilizer of this type is exactly
+$K_{E'}$ of Lemma~\ref{cmp:sign}. Extend it there by the actual
+non-CM planes and the indicated monomial, denoting this representation
+by $\widehat S$. Then
+\[
+ \rho=\Hom_B(\widehat S,P)
+\]
+is a representation of $\Delta$, since the natural action on the
+Hom space is trivial on $B$. Evaluation identifies the corresponding
+isotypic space with $\widehat S\otimes\rho$. Taking the direct sum
+over its orbit gives
+\begin{equation}\label{cmp:orbit}
+             \Ind_{K_{E'}}^{K_D}(\widehat S\otimes\rho).
+\end{equation}
+This proves the decomposition, one summand for each occurring orbit,
+including arbitrary multiplicities. In particular it allows a finite
+twist of a trivial connected type.
+
+Replace the non-CM planes by $V_i$ and use the same monomial on
+$H_{E'}$, keeping $\rho$ via the finite label. Induce to $H_D$ and
+sum to obtain a genuine unitary representation $P_H$ (choose an
+invariant inner product). Its invariant dimension is $\dim P^{K_D}$:
+by Lemma~\ref{cmp:kernel} a nontrivial connected type contributes
+nothing on either side, and for the trivial type the answer on both
+sides is $\dim\rho^{\Sigma_D}$.
+
+For every retained prime of $D$ and every $j\geq1$ we have, at each
+evaluation where Proposition~\ref{pr:measurement} holds,
+\begin{equation}\label{cmp:powers}
+ \Tr P_H(h_v^j)=\Tr P(k_v^j),
+\end{equation}
+where $k_v$ is the image in $K_D$ of the positive lift of arithmetic
+Frobenius. Indeed the fixed cosets in the two induced traces are
+the same members of $\Sigma_D/\Delta$. For a fixed coset represented
+by $y$, conjugate both elements by lifts of $y$ on their respective
+sides. The non-CM symmetric power traces agree by the plane
+polynomials. Each CM coordinate used in the monomial has positive
+sign on the conjugated label, hence also on the original label of
+the power. The ordered eigenvalues agree by the same proposition,
+using the place above $v$ selected by the measurement also for the
+Galois Frobenius lift.
+Conjugation by $y$ permutes the two eigenvalues by precisely
+$\epsilon_i(y)$ on both sides, so the individual monomials agree.
+The remaining trace of $\rho$ uses only the common conjugated label.
+This proves \eqref{cmp:powers}, including powers whose sign changes
+from negative to positive. No independence among the CM lines has
+been used.
+
+\subsection{Pure tensors and the prime estimates}
+
+Call a finite-dimensional continuous $\overline{\Q}_\ell$-representation
+$M$ of $\Gamma_D$ a pure tensor subquotient of weight $w$ here if,
+over some finite extension, it is a subquotient of a finite sum of
+\[
+  \left(\bigotimes_{a=1}^d H^1_{\mathrm{\acute et}}
+  (A_{a,\overline F},\overline{\Q}_\ell)\right)(b),
+  \qquad d-2b=w .
+\]
+Repetitions, empty products and all integral Tate twists are allowed.
+Include the extension in $L$ before applying the construction.
+Take the omitted set $S$ as in Corollary~\ref{pr:field}, including
+the primes above $\ell$, of bad reduction, and ramified in the
+auxiliary extensions.
+
+\begin{theorem}\label{cmp:comparison}
+Every such $M$ is semisimple. There is a genuine representation of
+$H_D$ matching the traces of every positive power of
+$q_v^{-w/2}\Frob_v$ on $M$ for $v\notin S$, using geometric Frobenius.
+Its fixed subspace has dimension
+\[
+ e(M)=
+ \begin{cases}
+ \dim M(w/2)^{\Gamma_D},&w\text{ even},\\
+ 0,&w\text{ odd}.
+ \end{cases}
+\]
+The orthogonal complement matches these power traces minus $e(M)$.
+In particular
+\[
+ \frac{L^S(M,u+w/2)}{\zeta_D^S(u)^{e(M)}}
+ \quad\text{is holomorphic and nonvanishing for }\Re u>1/2.
+\]
+\end{theorem}
+
+\begin{proof}
+On $\widetilde\Gamma_L$ the normalized dual $M^\mathrm{n}$ is a
+subquotient of algebraic tensor constructions on the selected
+planes. The Tate twists cancel against the weight normalization
+and projective duplicates have become copies. Density in $B$ makes
+the subquotient algebraic for $B$, which is reductive. Its induction
+to $K_D$ is algebraic since the subgroup has finite index. On
+restriction to $\widetilde\Gamma_D$ this is precisely the induction
+from $\widetilde\Gamma_L$, as the coset spaces coincide. It contains
+$M^\mathrm{n}$ by the canonical injection into the induction of its
+restriction. By density this subspace is $K_D$-stable. Thus $M^\mathrm{n}$
+is the restriction of an algebraic $P$, semisimple because the
+component group is finite in characteristic zero. This gives
+semisimplicity also before normalization and dualization.
+If the family is empty one simply takes the finite group
+$\Sigma_D$ for $K_D$ and uses trivial $B$.
+
+The central lift $(1,-1)$ excludes invariants in odd weight. In even
+weight $M^\mathrm{n}$ is the dual of $M(w/2)$, so
+$\dim P^{K_D}=e(M)$. Now apply \eqref{cmp:powers} to this $P$,
+split off the trivial summands and use Corollary~\ref{pr:field}
+on the complement. Equality of all power traces gives equality
+of the logarithmic Euler series in the initial half-plane of
+absolute convergence.
+\end{proof}
+
+For clarity we describe the compact group used in the joint law.
+After a diagonal change of coordinates on the CM planes we can
+take
+\[
+ K_D^\mathrm{c}=K_D\cap
+ \bigl(\SU(2)^r\times N_{\SU(2)}(S^1)^c\times\Sigma_D\bigr).
+\]
+In fact write a CM block as $\operatorname{diag}(a,a^{-1})$
+times either the identity or the standard determinant-one signed
+interchange. Modulo the real vector space of log moduli of $T$,
+the vector of $\log|a|$ is a cocycle of $\Sigma_D$ acting by signs.
+It is a coboundary by averaging over this finite group. Conjugate
+by a positive diagonal lift of the corresponding vector.
+Each component now meets the displayed compact group, by multiplying
+by $T$ and the full non-CM factors. The intersection with $B$ is
+its usual maximal compact, proving maximality and Zariski density
+on each component. The coordinate change preserves all ordered
+line eigenvalues used above.
+
+Every $k_v$ has a representative there up to $B$-conjugacy.
+On non-CM planes this follows from semisimplicity of Frobenius on
+abelian varieties over finite fields and purity. For a CM element
+over label $a_0$, the log moduli vector lies in the log space of
+$T$ and vanishes on the positive-sign coordinates by purity. It
+is thus in the negative eigenspace of $a_0$. Conjugation by a torus
+element of minus half this log vector kills it. Compact representatives
+in one complex conjugacy class are compact-conjugate: in the polar
+decomposition of a conjugator its positive factor belongs to $B$
+and commutes with the unitary element it conjugates, by taking
+adjoints. Write $[k_v]$ for the resulting compact class.
+
+\begin{theorem}\label{cmp:joint}
+Let $D/F$ be any finite extension. For any fixed character
+$\psi$ of a continuous finite-dimensional representation of $K_D^\mathrm{c}$,
+and any conjugation-invariant subset $C$ of a finite Galois quotient
+of $\Gamma_D$ included in the label, one has
+\[
+ \sum_{\substack{v\notin S,\ q_v\le x\\ \Frob_v^\mathrm{ar}\in C}}
+              \psi([k_v])
+ = \pi_D^S(x)\int_{K_D^\mathrm{c}}\!\mathbf{1}_C(k)\psi(k)\,dk
+       + O_{\psi,C,D,S}(\sqrt{x}\log(2x)).
+\]
+Here $\pi_D^S(x)$ counts all retained prime ideals up to norm $x$
+and Haar measure has mass one. Thus the limiting law in any nonempty
+such condition is conditional Haar measure on conjugacy classes.
+This gives the joint Sato--Tate law for the given family, its products
+and powers, and forms over $D$ geometrically isogenous to such products.
+\end{theorem}
+
+\begin{proof}
+Every irreducible compact representation occurs in tensor products
+of the defining representations, their duals and the regular
+representation of the finite label: their coefficients separate
+points, and Stone--Weierstrass followed by character projection
+gives the assertion. By Zariski density the corresponding summand
+is algebraic for $K_D$. Expand the indicator of $C$ in finite characters,
+apply \eqref{cmp:powers} and Corollary~\ref{pr:field} to the
+complements of the invariants, and sum. Character density for class
+functions gives the limiting law, with positive denominator by
+surjectivity onto the finite quotient.
+
+One recovers the original planes by restoring duplicate factors
+with their prescribed finite twists. More generally the normalized
+first homology of each indicated form is an algebraic representation
+of $K_D$ by the argument of Theorem~\ref{cmp:comparison}, after
+including fields of isogenies in $L$. The image is the normalized
+algebraic monodromy by density. Its compact form is the image of
+$K_D^\mathrm{c}$: on the identity component this is the compact form
+of a quotient of a product of $\SL_2$'s and a torus, and every
+component is met. Haar measure pushes forward to Haar measure.
+This proves the last assertion.
+\end{proof}
+
+\subsection{Algebraic cycles and poles}
+
+\begin{theorem}\label{cmp:tate}
+Suppose $X/D$ is an abelian variety geometrically isogenous to a
+product of the given varieties, with arbitrary multiplicities.
+For every $j$ put $M_j=H^{2j}_{\mathrm{\acute et}}
+(X_{\overline D},\overline{\Q}_\ell)$. Then
+\[
+ -\ord_{s=j+1} L^S(M_j,s)
+ =\dim M_j(j)^{\Gamma_D}
+ =\dim_{\Q} \mathrm{CH}^j_{\mathrm{hom}}(X/D)_{\Q},
+\]
+where the last space denotes cycles defined over $D$ modulo
+homological equivalence with rational coefficients.
+\end{theorem}
+
+\begin{proof}
+The first equality follows from Theorem~\ref{cmp:comparison} and
+the simple pole of $\zeta_D^S$ at one, since exterior powers of
+first cohomology compute the cohomology of $X$.
+For the second, work first over a finite extension realizing the
+isogeny and making monodromy connected, enlarged as needed.
+Write the product as $Y\times Z$, with $Y$ comprising all the
+non-CM members and $Z$ all the CM members of Lemma~\ref{cmp:plane}.
+By \cite[Theorem 1.1]{CmpMT}, on this product potential Tate classes
+are the scalar extensions of rational Hodge classes. Indeed for
+weight zero after twisting, invariants under the connected group
+are precisely invariants under the Mumford--Tate group, and taking
+these invariants commutes with extending scalars. The same holds
+for the individual factors and their powers.
+
+In weight zero the invariants may be computed after normalizing
+each plane, since the twist cancels the total scalar. By
+Lemma~\ref{cmp:kernel} the connected normalized group on the product
+is the product of the two images on $Y$ and $Z$. On $Y$, up to
+duality, the representation is a sum of copies of the standard
+planes of the separate $\SL_2$ factors. Invariants in each tensor
+power are spanned by pairwise alternating tensors between copies
+for the same factor. To recall the elementary argument for one
+factor, in degree $2m$ the multiplicity of the trivial representation
+is the difference of the multiplicities of weights zero and two,
+$\binom{2m}{m}-\binom{2m}{m-1}$. There are this many noncrossing
+pairings by the parenthesis count. Their alternating tensors have
+distinct leading words, with the first letter of the ordered basis
+at each left endpoint. Odd degrees have no invariants. Applying
+antisymmetrization in the exterior algebra therefore shows that
+the invariants on $Y$ are generated by degree-two invariants.
+These are spanned by divisor classes by the Lefschetz $(1,1)$
+theorem and the comparison above. On $Z$ all rational Hodge classes
+are algebraic by \cite[Theorem 1.1]{CmpCM}, including classes relating
+different CM factors. The product group and the K\"unneth formula
+now give algebraicity in every degree on the product. Indeed the
+degree on $Y$ must be even, leaving even degree on $Z$, and the
+corresponding half-degree twists can be taken separately.
+
+For completeness a cycle over $\C$ used here can be replaced in
+cohomology by one over $\overline{\Q}$. Spread its components as
+flat families on a connected smooth base of finite type over
+$\overline{\Q}$ after shrinking. Fibre classes in the constant
+smooth proper family agree along the connected complex base, so
+one may specialize to a closed algebraic point. Isogeny pullback
+and pushforward transfer the spanning assertion to $X$, since
+pullback is an isomorphism on rational cohomology and the composite
+with pushforward is multiplication by the degree.
+Finally a finite Galois extension realizes a spanning list of cycles.
+Averaging them over its Galois group gives classes defined over $D$
+spanning the required invariant space, by the pushforward formula.
+Independence of rational cycle classes is preserved on extending
+scalars by Betti--\'etale comparison, giving the last dimension.
+\end{proof}
+\section{Completed functions and the critical line}\label{fin:sec}
+
+We now return to the original totally real or CM field $F$.
+For $i=1,2$ let $A_i/F$ have self-adjoint real multiplication by
+$E_i$ of degree $\dim A_i$, and suppose
+\[
+  E_i=\End^0_F(A_i)=\End^0_{\overline F}(A_i).
+\]
+Choose a real embedding of each $E_i$. Let $R_i$ be the corresponding
+plane in $H^1_{\mathrm{\acute et}}(A_{i,\overline F},\overline{\Q}_\ell)$,
+using the coefficient identification with $\C$. It has geometric
+Frobenius convention and determinant $\Q_\ell(-1)$ after scalar
+extension. Write $U_{i,v}$ for its unitary local parameter, specified
+below. Let $P/F$ be finite Galois with $P$ totally real or CM, and
+let $\tau$ be any complex representation of $\Gal(P/F)$, viewed also
+over $\overline{\Q}_\ell$. Use geometric reciprocity for $\tau$.
+For integers $m,n\geq 0$ put
+\[
+ \begin{split}
+ M &= \Sym^m R_1\otimes\Sym^n R_2\otimes\tau,\qquad w=m+n,\\
+ \Phi_v &= \Sym^m U_{1,v}\otimes\Sym^n U_{2,v}\otimes\tau_v .
+ \end{split}
+\]
+A zero exponent contributes the trivial line and needs no variety.
+Here and below keep only the geometric data for positive exponents.
+The two planes may coincide. Write $\Lambda_F(u,\Phi)$ for the
+product of the local $L$-factors, including those at infinity, with
+the conductor and discriminant powers in the epsilon factor. Use
+$\Lambda_F(u)$ for the completed zeta function in the same convention.
+
+\begin{theorem}\label{fin:completed}
+The function $\Lambda_F(u,\Phi)$ continues meromorphically to $\C$
+and satisfies the completed functional equation with $\Phi^\vee$.
+With
+\[
+ e=e(M)=
+ \begin{cases}
+ \dim M(w/2)^{\Gal(\overline F/F)}, & w\ \text{even},\\
+ 0, & w\ \text{odd},
+ \end{cases}
+\]
+the quotient $\Lambda_F(u,\Phi)/\Lambda_F(u)^e$ is entire and
+nonzero off $\Re u=1/2$. The only possible poles of
+$\Lambda_F(u,\Phi)$ are at $0$ and $1$, of exact order $e$ at each
+(order zero means a regular nonzero value). Every zero of
+$\Lambda_F(u,\Phi)$ lies on $\Re u=1/2$, or equivalently on
+$\Re s=(w+1)/2$ in the arithmetic variable $s=u+w/2$.
+\end{theorem}
+
+\begin{remark}\label{fin:poles}
+The multiplicity is explicit. For $m=n=0$ it is $\dim\tau^{\Gamma_F}$.
+For $m=n>0$ and $R_2\simeq R_1\otimes\delta$ with $\delta^2=1$,
+it is $\dim\Hom_{\Gamma_F}(\delta^m,\tau)$. In every other case
+it is zero. Indeed on an open subgroup killing the finite data,
+Lemma~\ref{cmp:kernel} gives independent special linear factors for
+projectively distinct planes. On a common factor the two symmetric
+powers are irreducible and self-dual as $\SL_2$-modules, so a
+pairing requires equal degrees and is then unique up to scale.
+The pairing on $\Sym^m R_1$ takes values in
+$(\det R_1)^m=\overline{\Q}_\ell(-m)$. The Tate twist removes
+this determinant, leaving precisely the character $\delta^m$.
+Here projective equivalence on any open subgroup gives the indicated
+quadratic twist over $F$ by the argument preceding
+Lemma~\ref{cmp:kernel}.
+\end{remark}
+
+The continuation below uses an integral quotient of automorphic
+functions. A zero in a denominator on the critical line could still
+give a pole. We exclude these poles by applying the one-sided
+estimate \eqref{pr:fejer} to the genuine representation underlying
+the quotient, following the Abel--Laplace argument
+of \cite[Proposition~2.4]{Goel200}.
+
+\subsection{Local parameters and common automorphy fields}
+
+At a finite place $v$ of residue cardinality $q_v$, take the
+Frobenius-semisimplified Weil--Deligne parameter of $R_i$ using an
+auxiliary coefficient characteristic away from $v$. Unitarize by
+$|\cdot|^{1/2}$, with $|\Frob_v|=q_v^{-1}$ for geometric Frobenius.
+We use $W_{F_v}\times\SL_2(\C)$, with the monodromy group unchanged
+under restriction. At a complex place the two characters are
+$(z/|z|)^{\pm1}$, and at a real place take the induction of $z/|z|$
+from $W_\C$ to $W_\R$. These are the Hodge types $(1,0),(0,1)$ (cf.\ \cite[Lecture~4, p.~37]{Cogdell})
+with their common weight removed. At a good finite place the two
+roots are those of $R_i$ divided by $\sqrt{q_v}$.
+
+Here are the details at the exceptional places. The geometric local
+parameter is tempered in this normalization. Indeed after semistable
+reduction the abelian part has the weight-one roots of good reduction
+and the toric part gives length-two special blocks with finite-image
+multiplicity space, by \cite[Fact~2.6 and Remark~2.8]{Bisatt} (cf.\ \cite[\S\S1.1, 1.3 and Proposition~1.10]{Sabitova}) and
+\cite[Appendix~D.2]{Tower}. The Weil factor in the product convention
+is then bounded. Boundedness passes to the marked summand and
+descends across a finite extension by using finitely many cosets.
+We justify independence of the auxiliary characteristic below.
+
+\begin{lemma}\label{fin:simultaneous}
+There is a CM field $H'/\Q$, Galois and containing $P$, such that
+over every $K$ with $F\subseteq K\subseteq H'$ and $H'/K$ solvable
+the two prescribed powers have unitary cuspidal realizations with
+the indicated restricted parameters at every place.
+\end{lemma}
+
+\begin{proof}
+Set $F_0=F$ for $F$ CM, and $F_0=F(\sqrt{-1})$ otherwise.
+Let $Y$ be the normal closure of $PF_0$ over $\Q$. Complex
+conjugation is central in the normal closures of totally real
+and CM fields and acts nontrivially on $F_0$. Hence $Y$ is CM.
+For $m=n=0$ take $H'=Y$ and the trivial characters.
+
+By Lemma~\ref{cmp:plane} and \cite[\S6.1 and Appendix~D.2]{Tower},
+the restrictions to $F_0$ are weight-two systems in the sense of
+that paper. In particular the geometric endomorphism hypothesis
+survives extension, giving absolute irreducibility on every open
+subgroup. The two labelled Hodge--Tate weights are $0,1$ and the
+determinant is the inverse cyclotomic character. The connected
+algebraic monodromy contains $\SL_2$, since otherwise its projective
+image is connected solvable and fixes a line on an open subgroup.
+All positive symmetric powers therefore stay irreducible on open
+subgroups.
+
+Apply \cite[Theorem~C]{Tower} to the systems together through
+degree $\max(1,m,n)$. Choose two of its admissible rational primes
+unramified in $Y$ and take the supplied totally real field $B$
+split at both. Both primes split in its normal closure $B^\mathrm{nor}$
+as well, since all conjugates split. Thus
+$H'=YB^\mathrm{nor}$ satisfies the two unramified-prime conditions
+of that theorem. It gives all the required positive powers on $H'$,
+including the two-dimensional systems themselves.
+
+For clarity about local compatibility, let $v$ be any finite place of
+$F$ and $v'$ a place above it in $H'$. The decomposition group $J$ at
+$v'$ in $\Gal(H'/F)$ is solvable by the inertia filtration. The
+completion of $(H')^J$ below $v'$ is $F_v$. Apply the cuspidal
+descent part of \cite[Lemma~2.2(2) and Appendix~A.2]{Tower} to the
+degree-one power over this fixed field. The descended attachment agrees with
+the restricted system by its good polynomials at every coefficient
+prime. Thus the semisimplified Weil support of its unitary local
+parameter is the normalized geometric support for every auxiliary
+characteristic away from $v$, by \cite[\S2.1, (2.1)--(2.2)]{Tower}.
+The latter comes from a tempered parameter as just proved.
+The generic unitary local representation is therefore the one with
+that entire parameter by \cite[Lemma~2.1]{Tower}. This proves
+independence and identifies the geometric prescription, including
+monodromy. In particular this argument at a real base field does not
+require recovering a local parameter from its restriction to a proper
+local extension.
+
+Now apply the same descent lemma to each positive power over $K$.
+Every intermediate field is CM or totally real by centrality of
+complex conjugation. In a prime cyclic step the descended attachment
+may differ from the prescribed one by a character of the cyclic
+quotient. The intertwiner space upstairs is a line by irreducibility,
+so twisting downstairs by the compensating character gives agreement
+before the next step. The weights $0,\ldots,a$ for degree $a$ are
+regular and pulled back from $F$. The semisimplified Weil support
+commutes with taking the power, and the proposed parameter is
+tempered. Thus the same local recovery lemma applies. At infinity
+the characters on $\C^\times$ are $(z/|z|)^{a-2j}$ for $0\leq j\leq a$.
+At a real place the only possible unpaired character has exponent
+zero and its sign is forced by the determinant, which agrees by
+the good places and uniqueness of Hecke characters
+\cite[Appendix~A.1--A.2]{Tower}. Degree zero uses the trivial
+automorphic character.
+\end{proof}
+
+\subsection{Completion and the equation}
+
+Write $\Psi_v=\Sym^m U_{1,v}\otimes\Sym^n U_{2,v}$.
+Apply integral Brauer induction to $\tau$ inflated to $G=\Gal(H'/F)$
+as in \cite[Proposition~4.1 with trivial normal subgroup]{TowerPair}.
+This gives $\tau=\sum_b d_b\Ind_{J_b}^{G}\chi_b$ in the representation
+ring with integers $d_b$, elementary (hence solvable) subgroups $J_b$
+and line characters $\chi_b$. Put $K_b=(H')^{J_b}$ and also write
+$\chi_b$ for the associated Hecke character. Then
+\begin{equation}\label{fin:product}
+ \Lambda_F(u,\Phi)=\prod_b
+ \Lambda_{K_b}\bigl(u,\Psi|_{K_b}\otimes\chi_b\bigr)^{d_b}.
+\end{equation}
+By Lemma~\ref{fin:simultaneous} each factor on the right is a
+completed Rankin--Selberg function of two unitary cuspidal
+representations with the line absorbed into one factor. For two
+lines use Hecke theory. Meromorphic continuation and the functional
+equations follow from \cite[Theorem~4.1 and Lecture~6, p.~66]{Cogdell}
+and \cite[(3.5.3)]{Tate}, using local Langlands compatibility for
+pairs. No independence of the two powers is required.
+
+We spell out the induction behind \eqref{fin:product} and the
+equation as in \cite[Appendix~B]{TowerPair}. At $v$ the projection
+formula gives the sum of local inductions from $w'|v$ in $K_b$.
+At finite places take the kernel of monodromy before taking inertia
+invariants, after forming the tensor. The kernel commutes with
+induction. The inertia orbits on the local cosets correspond to
+the $f$ embeddings of the residue field over the lower residue
+field. Each orbit contributes the upstairs inertia invariants in
+one block. Frobenius permutes these blocks cyclically with return
+operator the upstairs Frobenius. Thus the
+determinant with variable $q_v^{-u}$ is the upper determinant with
+variable $q_v^{-fu}$, also at ramified places. At infinity use Weil
+induction. This proves the identity on the half-plane of absolute
+convergence, hence gives a single-valued meromorphic continuation.
+
+For the epsilon factors use one nontrivial additive character $\psi$ of
+$\A_F/F$, extended by trace, and self-dual measures. On the Weil
+part induction is exact in virtual dimension zero
+\cite[(3.4.8)]{Tate}. The remaining local induction constants occur
+to the power $\dim\Psi_v$ and have product one by the global
+permutation and trivial character equations
+\cite[(3.5.2)--(3.5.4)]{Tate}. On the quotient of inertia invariants
+by those in the monodromy kernel the correction is the determinant
+of minus Frobenius with the norm twist (cf.\ \cite[(4.1.6)]{Tate}). For a cycle of $f$ blocks
+of dimension $r$ the sign $(-1)^{(f-1)r}(-1)^{fr}=(-1)^r$ gives
+exactly the upper correction. Applying the induction identity also
+to the dual proves
+\[
+ \Lambda_F(u,\Phi)=
+ \left(\prod_v\varepsilon(u,\Phi_v,\psi_v)\right)
+ \Lambda_F(1-u,\Phi^\vee).
+\]
+The factor in parentheses is an exponential unit.
+
+\subsection{The invariant quotient}
+
+\begin{proof}[Proof of Theorem~\ref{fin:completed}]
+Use Theorem~\ref{cmp:comparison} at $D=F$. The representation $M$
+is a direct summand of a tensor construction after finite extension,
+since the twist becomes trivial and symmetric powers are summands
+in characteristic zero. Remove the invariant space in the compact
+realization. The resulting representation has no invariants and
+matches the power traces
+\[
+ b(v,j)=\Tr\bigl((q_v^{-w/2}\Frob_v|M)^j\bigr)-e
+\]
+outside a fixed finite set $S$. Choose the omissions as in
+Corollary~\ref{pr:field}. Put
+\[
+ B(u)=L^S(M,u+w/2)/\zeta_F^S(u)^e,\qquad
+ C(u)=\Lambda_F(u,\Phi)/\Lambda_F(u)^e .
+\]
+Then $B$ is a holomorphic unit on $\Re u>1/2$.
+Moreover $C/B$ extends as a holomorphic unit on $\Re u>0$.
+Indeed each finite local tensor, including the Artin factor, is
+tempered. On a summand $\rho\boxtimes\Sym^{d-1}\C^2$ with $\rho$
+bounded, Frobenius on the monodromy kernel is
+$q_v^{-(d-1)/2}\rho(\Frob_v)$ by the diagonal convention
+in \cite[(2.1)]{Tower}. Restriction to inertia invariants leaves
+all eigenvalue moduli at most one. The bounded infinite parameters
+give gamma factors $\Gamma_\R(u+\delta)$, $\delta=0,1$, or
+$\Gamma_\C(u+|a|/2)$, $a\in\Z$, by \cite[\S3.1]{Tate}.
+These are units there, as are the omitted zeta factors.
+For the dual use $\tau^\vee$ with the same two powers, since
+$R_i^\vee\simeq R_i(1)$ and each $U_{i,v}$ has determinant one.
+The invariant dimension stays the same by semisimplicity.
+Dividing the two functional equations
+therefore proves that $C$ is a holomorphic unit also on $\Re u<1/2$.
+
+Fix $\alpha\in\R$, and write $y=j\log q_v$. Sum with multiplicities
+over $v\notin S$ and $j\geq1$. By \eqref{pr:fejer},
+\[
+ P_\alpha(X)=\sum_{y<X}(\log q_v)b(v,j)e^{-(1/2+i\alpha)y}(X-y),
+ \qquad \Re P_\alpha(X)\leq C_\Phi X\log(2+|\alpha|).
+\]
+For $0\leq X\leq1$ enlarge the constant using the finite sum.
+By Corollary~\ref{pr:field} the unsmoothed sum of
+$(\log q_v)b(v,j)$ up to $q_v^j\leq x$ is
+$O_\Phi(\sqrt{x}\log^2(2x))$. Partial summation against
+$x^{-1/2-i\alpha}$ gives a bound $O_{\Phi,\alpha}((1+X)^3)$ for
+the modulated sum through $y\leq X$. Integrating once gives
+$P_\alpha(X)=O_{\Phi,\alpha}((1+X)^4)$. Consequently
+\[
+ -\frac{B'}{B}(1/2+z+i\alpha)
+   = z^2\int_0^\infty e^{-zX}P_\alpha(X)\,dX
+   \qquad(\Re z>0).
+\]
+Indeed the identity holds by absolute convergence for $\Re z>1/2$,
+since each ramp integrates to $e^{-zy}/z^2$, and extends by
+holomorphy. For real $z>0$ the real part is at most
+$C_\Phi\log(2+|\alpha|)$ because $z^2\int_0^\infty Xe^{-zX}\,dX=1$.
+A pole of $C$ of order $k>0$ at $1/2+i\alpha$ would instead give
+$k/z+O(1)$, since $C/B$ is a local unit. This excludes every pole
+on the line.
+
+Finally $\Lambda_F(u)$ has simple poles at $0,1$ and all its zeros
+on the line by \cite[Theorem~1.1]{OAIERH} in the open strip and the
+classical boundary nonvanishing and functional equation. For the
+boundary one can take the limit $\sigma\downarrow1$ in
+$\zeta_F(\sigma)^3|\zeta_F(\sigma+it)|^4
+|\zeta_F(\sigma+2it)|\geq1$ for $t\ne0$, from the nonnegative
+trigonometric polynomial $3+4\cos x+\cos(2x)$ in the Euler logarithm.
+Restoring $\Lambda_F(u)^e$ gives the asserted poles and zeros.
+\end{proof}
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+\bibitem{ChenQ} W.~Chen,
+\href{https://hexagonmath.org/2612.04694v1}{\emph{Joint Frobenius distributions for elliptic curves over $\Q$ and the strong Tate conjecture}},
+Hexagon 2612.04694v1 (2026).
+\bibitem{ChenEC} W.~Chen,
+\href{https://hexagonmath.org/2612.04779v1}{\emph{Joint Sato--Tate for elliptic curves over arbitrary number fields}},
+Hexagon 2612.04779v1 (2026).
+\bibitem{ChenRM} W.~Chen,
+\href{https://hexagonmath.org/2612.04936v1}{\emph{The generalized Riemann hypothesis for weight two newforms, their symmetric powers and Rankin--Selberg convolutions}},
+Hexagon 2612.04936v1 (2026).
+\bibitem{Goel200} D.~Goel,
+\href{https://doi.org/10.5281/zenodo.25453395}{\emph{Grand Riemann hypothesis proven for elliptic curves over totally real and CM fields}},
+Zenodo 25453395 (2026).
+\bibitem{OAI} OpenAI,
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf}{\emph{The Riemann hypothesis for elliptic curves over $\Q$ and their symmetric powers}},
+December 19, 2026, commit \texttt{25d68c071b48}.
+\bibitem{CmpMT}
+OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026}{\emph{The Mumford--Tate conjecture for abelian varieties}},
+December 2026, Theorem~1.1.
+
+\bibitem{CmpCM}
+OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026}{\emph{The rational Hodge conjecture for CM abelian varieties}},
+October 6, 2026, Theorem~1.1.
+\bibitem{Bisatt}
+M.~Bisatt,
+\emph{Explicit root numbers of abelian varieties},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{372} (2019), 7889--7920.
+\url{https://arxiv.org/abs/1711.09961}
+
+\bibitem{Cogdell}
+J.~W. Cogdell,
+\emph{$L$-functions and converse theorems for $\GL_n$},
+Park City lecture notes, Lectures 4 and 6.
+\url{https://people.math.osu.edu/cogdell.1/pcmi-www.pdf}
+
+\bibitem{Tower}
+D.~Goel,
+\emph{One universal tower makes elliptic curves and all symmetric powers permanently automorphic},
+December 15, 2026.
+\url{https://hexagonmath.org/pdf/2612.02879v1}
+
+\bibitem{TowerPair}
+D.~Goel,
+\emph{Joint Sato--Tate law proved for elliptic curve pairs in every CM Frobenius class},
+December 16, 2026.
+\url{https://hexagonmath.org/pdf/2612.02881v1}
+
+\bibitem{OAIERH}
+OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{\emph{The extended Riemann hypothesis for Dedekind zeta functions}},
+December 11, 2026.
+
+\bibitem{Sabitova}
+M.~Sabitova,
+\emph{Root numbers of abelian varieties},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{359} (2007), 4259--4284.
+
+\bibitem{Tate}
+J.~Tate,
+\emph{Number theoretic background},
+in \emph{Automorphic Forms, Representations and $L$-Functions},
+Proc.\ Sympos.\ Pure Math.\ \textbf{33}, Part~2 (1979), 3--26.
+\end{thebibliography}
+\end{document}
