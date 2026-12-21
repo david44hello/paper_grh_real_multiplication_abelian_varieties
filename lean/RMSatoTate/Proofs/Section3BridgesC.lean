@@ -23,12 +23,13 @@ public import RMSatoTate.Proofs.Section3JointTate
 1. **Bridge C1 (`theorem_3_5_twisted_form_and_pushforward_bridge_proof`):**
    - For ANY continuous homomorphism `φ : A.K →* G'` (no surjectivity needed) and ANY
      continuous finite-dimensional unitary representation `U'` of `G'`, derives the
-     quantitative `O(√x log(2x))` bound, exact product-character Haar mean / fixed-rank
+     quantitative `O(√x log(2x))` bound, exact auxiliary-product Haar mean / fixed-rank
      decomposition, and conditional Haar equidistribution on the SAME sample `A.samples x`.
-   - For ANY continuous unitary representation `U` of `A.K` and ANY finite-quotient quadratic
-     twist `δ : A.Q →* ℤˣ`, proves `quadTwistRep U δ A.projQ` has sign-flipping trace
-     `δ(projQ k) * tr(U.ρ k)`, quantitative `O(√x log(2x))` bound, exact fixed-rank
-     product-character Haar mean, and conditional Haar equidistribution on `A.samples x`.
+   - For ANY discrete group `Q_full`, continuous homomorphism `projFull : A.K →* Q_full`,
+     continuous unitary representation `U` of `A.K`, and quadratic character `δ : Q_full →* ℤˣ`
+     (independent of the conditioning quotient `A.Q`), proves `quadTwistRep U δ projFull` has
+     sign-flipping trace `δ(projFull k) * tr(U.ρ k)`, quantitative `O(√x log(2x))` bound, exact
+     fixed-rank auxiliary-product Haar mean, and conditional Haar equidistribution on `A.samples x`.
 
 2. **Bridge C2 (`theorem_3_6_kunneth_invariant_span_bridge_proof`):**
    - Proves `invariant_image_of_equivariant_cr`: for any `G`-equivariant linear map
@@ -37,7 +38,9 @@ public import RMSatoTate.Proofs.Section3JointTate
    - When all factors have even degrees `degF s = 2 * qs s`, lifts every `SL_2`-invariant in
      `W s` through the finite labeled-copy direct sum `⊕_k ((ℚ^2)^{⊗ 2 q_s}) ↠ W s` via
      `invariant_image_of_equivariant_cr`, and expands multi-factor products by multilinearity
-     to **derive `LabeledCopyDescentContext.hEvenKunnethCup`** directly in Lean!
+     to prove the `hEvenKunnethCup` span inclusion for a supplied piece `P.invPiece`
+     (torus/commuting-projection/exterior-power interpretations and assembling each `kunnethTerm`
+     from supplied pieces are external).
 -/
 
 @[expose] public section
@@ -59,13 +62,14 @@ On ONE fixed `A : AllRepJointSatoTateContext`:
    - every continuous class function `f : C(G', ℂ)` pulls back to a continuous class function
      `f.comp ⟨φ, hCont⟩` on `A.K` obeying conditional Haar equidistribution on `A.samples x`;
    - every continuous finite-dimensional unitary representation `U'` of `G'` obeys the
-     quantitative `O(√x log(2x))` law on `A.samples x` with exact fixed-rank product-character
+     quantitative `O(√x log(2x))` law on `A.samples x` with exact fixed-rank auxiliary-product
      Haar mean `∑ j ∈ s, mult j * (A.repComp j i).clifford.invDimK`.
-2. For ANY continuous unitary representation `U : UnitaryMatrixRep A.K d` and ANY quadratic
-   character `δ : A.Q →* ℤˣ` on the finite Galois quotient:
-   - `quadTwistRep U δ A.projQ` has exact sign-flipping trace `δ(projQ k) * tr(U.ρ k)`,
+2. For ANY discrete group `Q_full`, continuous homomorphism `projFull : A.K →* Q_full`,
+   continuous unitary representation `U : UnitaryMatrixRep A.K d`, and quadratic character
+   `δ : Q_full →* ℤˣ` (independent of the conditioning quotient `A.Q`):
+   - `quadTwistRep U δ projFull` has exact sign-flipping trace `δ(projFull k) * tr(U.ρ k)`,
      obeys the quantitative `O(√x log(2x))` law on `A.samples x`, has exact fixed-rank
-     product-character Haar mean, and obeys conditional Haar equidistribution on `A.samples x`. -/
+     auxiliary-product Haar mean, and obeys conditional Haar equidistribution on `A.samples x`. -/
 theorem theorem_3_5_twisted_form_and_pushforward_bridge_proof (A : AllRepJointSatoTateContext) :
     (∀ (G' : Type) [Group G'] [TopologicalSpace G'] [CompactSpace G'] [IsTopologicalGroup G']
       (φ : A.K →* G') (hCont : Continuous φ),
@@ -452,17 +456,18 @@ private lemma list_prod_in_span_of_factors {A : Type*} [Ring A] [Algebra ℚ A]
       rw [smul_mul_assoc]; exact Submodule.smul_mem _ c ha
 
 /-- **Bridge C2 (Theorem 3.6 Multi-Factor Künneth Invariant Factorization & Exterior-Power Lift):**
-On any `KunnethPieceData` `P` inside a graded `LabeledCopyRealizationContext` `L`:
+On any `KunnethPieceData` `P` inside an abstract `ℚ`-algebra with indexed subspaces
+`L : LabeledCopyRealizationContext` (distinct from a grading):
 1. **Equivariant invariant lift:** Under complete reducibility of `actU`, any `G`-equivariant
    linear map `f : U →ₗ[ℚ] W` maps `U^G` onto `(range f)^G`.
 2. **Odd-factor vanishing:** If ANY single factor `s : Fin P.r` has `Odd (P.degF s)`, then
    `linearFixedSubspaceQ (P.actW s) = ⊥` and **`P.invPiece = ⊥`**.
-3. **Even-factor derivation of `LabeledCopyDescentContext.hEvenKunnethCup`:** When every factor
-   degree is even (`P.degF s = 2 * qs s`), lifting each `(P.W s)^{SL_2}` through the finite
+3. **Even-factor `hEvenKunnethCup` span inclusion for a supplied piece `P.invPiece`:** When every
+   factor degree is even (`P.degF s = 2 * qs s`), lifting each `(P.W s)^{SL_2}` through the finite
    labeled-copy `SL_2`-equivariant surjection `⊕_k ((ℚ^2)^{⊗ 2 qs s}) ↠ P.W s` and expanding
-   multi-factor products proves that **`P.invPiece`** is contained in the exact
-   `LabeledCopyDescentContext.hEvenKunnethCup` span:
-   `Submodule.span ℚ {v | ∃ r qs ι Ts z, gradedCupDeg ... = 2*j ∧ z ∈ cmHodgeAlg ... ∧ v.1 = z.1 * ∏ cupTensor ...}`! -/
+   multi-factor products proves the `hEvenKunnethCup` span inclusion for `P.invPiece`:
+   `Submodule.span ℚ {v | ∃ r qs ι Ts z, gradedCupDeg ... = 2*j ∧ z ∈ cmHodgeAlg ... ∧ v.1 = z.1 * ∏ cupTensor ...}`
+   (identifying/assembling each `kunnethTerm` from supplied pieces is external). -/
 theorem theorem_3_6_kunneth_invariant_span_bridge_proof
     {L : LabeledCopyRealizationContext}
     {cmHodgeAlg : ∀ d, Submodule ℚ (L.H d)}

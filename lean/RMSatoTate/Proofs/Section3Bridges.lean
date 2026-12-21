@@ -39,14 +39,19 @@ public import RMSatoTate.Proofs.Section3JointTate
    - `dim_E D = 2 ↔ H.IsTotallyImagCMWithCommonSign` (constructing `δ ∈ D \ E · 1` with `tr δ = 0`,
      `δ² = d₀` with `σ d₀ = -σ(det δ) < 0` at ALL real embeddings `σ : E →+* ℝ`, and ONE common
      Galois sign homomorphism `ε : Γ_F →* ℤˣ` acting as `id`/`star` on `hodgeEig σ` at ALL `σ`).
-   - Directly constructs `RMPlaneDichotomyInput` and deduces `lemma_3_1_rm_plane_dichotomy`.
+   - Given `factor`, its dimension match `hDimEq`, the predicate `isStronglyIrredSL2`, and
+     `hConnectedReductiveSL2` identifying it with `H.IsAbsIrredAtAllEmb`, constructs
+     `RMPlaneDichotomyInput` and establishes the dichotomy.
 
 2. **Bridge A2 (`lemma_3_2_trace_square_density_bridge_proof`):**
    - Proves `(sl2TraceWitness t).det = 1` and `(sl2TraceWitness t).trace = t`.
    - Proves projective-link trace-square invariance `(tr (ε • (u g u⁻¹)))^2 = (tr g)^2` on BOTH
      `±` components (including `(I, -I)`).
-   - Proves Zariski density in `SL_2(ℂ)` rules out finite trace-square range (`cls i ≠ .finiteGroup`).
-   - Proves Zariski density in `SL_2(ℂ) × SL_2(ℂ)` rules out any projective link `IsProjectiveLinkSet`.
+   - Uses conjugation-invariant polynomial-vanishing implications on `SL_2(ℂ)` and `hFiniteGroup`
+     to exclude matching `.finiteGroup` labels (`cls i ≠ .finiteGroup`).
+   - Uses separately conjugation-invariant polynomial-vanishing implications on `SL_2(ℂ) × SL_2(ℂ)`
+     to separate distinct indices `i ≠ j` in both matrix families (while squared traces agree for
+     the same index via `hMeasAlgTraceSq`), ruling out `IsProjectiveLinkSet` between distinct indices.
 -/
 
 @[expose] public section
@@ -761,7 +766,8 @@ the connected Mumford–Tate group on `V = E^2`):
    for `→`; distinct-eigenvalue eigenspace preservation for `←`).
 4. `dim_E D = 2 ↔ H.IsTotallyImagCMWithCommonSign` (`D = E[δ]` with `δ² = d₀`, `σ d₀ < 0` at
    ALL real embeddings `σ : E →+* ℝ`, and ONE common Galois sign character `ε : Γ_F →* ℤˣ`).
-5. Given the explicit connected-reductive 2D classification step
+5. Given `factor`, the dimension identity `hDimEq`, the predicate `isStronglyIrredSL2`,
+   and the explicit connected-reductive 2D classification step
    `hConnectedReductiveSL2 : H.IsAbsIrredAtAllEmb ↔ isStronglyIrredSL2` (separating finite
    irreducible representations such as `S_3` from connected reductive `SL_2` groups), directly
    constructs `RMPlaneDichotomyInput` and establishes the dichotomy. -/
@@ -1061,21 +1067,21 @@ private lemma projective_link_trace_sq_eq (u uInv g : Matrix (Fin 2) (Fin 2) ℂ
     rcases Int.units_eq_one_or ε with rfl | rfl <;> norm_num
   rw [hεSq, one_mul]
 
-/-- **Bridge A2 (Lemma 3.2 Regular Trace-Square Zariski-Density Contradictions):**
-Proves from `Z : TraceSquareZariskiContext` (using density ONLY for conjugation-invariant
-regular polynomials and transferring squared traces between measured and algebraic returns on
-common samples `s : Z.Sample`):
+/-- **Bridge A2 (Lemma 3.2 Regular Trace-Square Polynomial-Vanishing Contradictions):**
+Proves from `Z : TraceSquareZariskiContext` (using polynomial-vanishing implications ONLY for
+conjugation-invariant or separately conjugation-invariant regular polynomials, with squared-trace
+agreement for each same index `i` on the index type `Z.Sample`):
 1. `sl2TraceWitness t` has `det = 1` and `trace = t` for every `t : ℂ`.
 2. Projective conjugation `ε • (u * g * uInv)` (`ε ∈ {±1}`) preserves `(tr g)^2` on ALL
    components (including `-I`).
-3. Every factor `i` has `Z.cls i ≠ .finiteGroup` (deriving finite trace-square image directly
-   from `(Z.measGroup i).Finite` + `Z.hMeasAlgTraceSq` and contradicting `Z.hTraceSqDenseSL2`,
+3. Every factor `i` has `Z.cls i ≠ .finiteGroup` (the finite-label implication `Z.hFiniteGroup`
+   plus `Z.hMeasAlgTraceSq` gives a finite squared-trace image, contradicting `Z.hTraceSqDenseSL2`,
    discharging `MonodromyImageAndTorusContext.hInfinite`).
-4. For every pair `i ≠ j`, there EXISTS a common sample `s : Z.Sample` where BOTH
-   `(tr (Z.algRet i s))^2 ≠ (tr (Z.algRet j s))^2` AND
-   `(tr (Z.measRet i s))^2 ≠ (tr (Z.measRet j s))^2` (ruling out ANY linked measured-to-algebraic
-   squared-trace relation, pointwise projective conjugacy, or fixed projective link
-   `IsProjectiveLinkSet`). -/
+4. For every pair of distinct indices `i ≠ j`, there EXISTS `s : Z.Sample` separating `i` from `j`
+   in BOTH families — `(tr (Z.algRet i s))^2 ≠ (tr (Z.algRet j s))^2` AND
+   `(tr (Z.measRet i s))^2 ≠ (tr (Z.measRet j s))^2` (while squared traces agree for each same
+   index `i` via `Z.hMeasAlgTraceSq`) — ruling out pointwise projective conjugacy or a fixed
+   projective link `IsProjectiveLinkSet` between distinct indices `i ≠ j`. -/
 theorem lemma_3_2_trace_square_density_bridge_proof (Z : TraceSquareZariskiContext) :
     (∀ t : ℂ, (sl2TraceWitness t).det = 1 ∧ (sl2TraceWitness t).trace = t) ∧
     (∀ (u uInv g : Matrix (Fin 2) (Fin 2) ℂ), u * uInv = 1 → ∀ ε : ℤˣ,

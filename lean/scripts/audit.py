@@ -92,6 +92,8 @@ def library_modules():
         if not NAME.fullmatch(module):
             raise ValueError(f"Invalid module name for {path.relative_to(ROOT)}")
         modules.append(module)
+    if (ROOT / "RegistrySolution.lean").is_file():
+        modules.append("RegistrySolution")
     return modules
 
 

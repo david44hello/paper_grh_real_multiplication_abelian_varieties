@@ -1,7 +1,7 @@
 # Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 name = "rm_sato_tate"
 version = "0.1.0"
-defaultTargets = ["RMSatoTate"]
+defaultTargets = ["RMSatoTate", "RegistrySolution"]
 
 [leanOptions]
 autoImplicit = false
@@ -17,3 +17,11 @@ name = "RMSatoTate"
 globs = ["RMSatoTate", "RMSatoTate.+"]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 weakLeanArgs = ["-j1"]
+
+[[lean_lib]]
+name = "RegistryChallenge"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "RegistrySolution"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }

@@ -31,15 +31,16 @@ public import RMSatoTate.Proofs.Section3Comparison
 Complete proofs of:
 - `remark_4_2_explicit_poles` (separated `GalP' ↠ GalP` inflation with unconditional
   `Even m → twistHomSubspace = tauFixedSubspace`)
-- `lemma_4_3_simultaneous_automorphy` (CM Galois H' ⊇ P, unramified upstairs, universal descent)
+- `lemma_4_3_simultaneous_automorphy` (CM Galois H' ⊇ P, unramified upstairs,
+  propagation of cuspidal realization along a finite sequence of supplied implications)
 - `theorem_4_1_brauer_local_sign`
 - `theorem_4_1_laplace_linear_moment`
 - `theorem_4_1_abel_laplace_pole_exclusion`
 - `theorem_4_1_hadamard_boundary_nonvanishing`
-- `theorem_4_1_completed_grh` (integrating the canonical `Gal(H'/F)` Brauer character
-  virtual-dimension identity and Galois fixed-field correspondence, Lemma 4.3, Theorem 3.4,
+- `theorem_4_1_completed_grh` (integrating the abstract finite-group `GalH'` Brauer character
+  virtual-dimension identity and `fixedField` laws (Galois interpretation external), Lemma 4.3, Theorem 3.4,
   Corollary 2.3 orbit reindexing, ordinary-zeta Hadamard transferred via `Γ_F`, open-strip-only
-  ERH, discriminant-power reflection `ε_F`, meromorphic identity-theorem extension of
+  ERH, entire-unit reflection factor `ε_F` (discriminant-power formula is an arithmetic specialization), meromorphic identity-theorem extension of
   `hEulerLocalRatio` from `Re u > 1` to `Re u > 1 / 2`, critical-line `B_ext := continuedQuotient / q`
   Abel--Laplace pole exclusion, and entire `toMeromorphicNFOn` continued quotient)
 -/
@@ -137,7 +138,7 @@ theorem remark_4_2_explicit_poles_proof (P : PairRepresentationData) :
       fun h => hNe h.1
     rw [ite_eq_right_iff.mpr (fun h => absurd h hNotCond), zero_mul]
 
-/-! ### Lemma 4.3: Simultaneous potential automorphy and universal solvable descent -/
+/-! ### Lemma 4.3: Propagation from the top realization by supplied implications along a finite sequence -/
 
 theorem lemma_4_3_simultaneous_automorphy_proof (S : SimultaneousAutomorphyContext) :
     S.subField S.fieldP S.fieldH' ∧

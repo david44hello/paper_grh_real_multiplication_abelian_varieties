@@ -23,12 +23,16 @@ public import RMSatoTate.Defs.Scope
      `φ : A.K →* G'` (without requiring surjectivity onto an ambient group, covering the
      normalized descended monodromy image after adjoining isogenies).
    - Explicit quadratic-twist unitary representation `quadTwistRep U δ projQ`
-     (`k ↦ δ(projQ k) • U.ρ k`), whose trace flips sign at negative finite labels
-     `δ(projQ k) = -1`.
-2. **Theorem 3.6 (`KunnethFactorSpanContext`):**
-   - Multi-factor Künneth invariant factorization for independent `SL_2^r × T` factors with
-     central `-1` odd-factor vanishing and `SL_2`-equivariant exterior-power lift from labeled
-     tensor copies, deriving `LabeledCopyDescentContext.hEvenKunnethCup` directly in Lean.
+     (`k ↦ δ(projQ k) • U.ρ k`) for abstract groups `K`, `Q`, a homomorphism `projQ : K →* Q`,
+     and `δ : Q →* ℤˣ`, whose trace flips sign at negative labels `δ(projQ k) = -1`.
+2. **Theorem 3.6 (`KunnethPieceData`):**
+   - Multi-factor Künneth piece record taking indexed linear-map families
+     `actW s : SL2Q → (W s →ₗ[ℚ] W s)` with central `-1` parity and even-factor compatibility,
+     supplied `hInvPieceSpan`, `hProjZMem`, `hProjWInv`, `hPieceMem`, `hTensorCR`, and
+     `SL_2`-equivariant labeled-copy surjection hypotheses `hEvenFactorLift` (torus action,
+     commuting-projection, and exterior-power interpretations are external), proving odd-factor
+     vanishing and the `hEvenKunnethCup` span inclusion for a supplied piece `P.invPiece`
+     (assembling each `kunnethTerm` from supplied pieces is external).
 -/
 
 @[expose] public section
@@ -46,9 +50,9 @@ def UnitaryMatrixRep.comp {K G' : Type*} [Group K] [Group G'] {d : ℕ}
   ρ := U'.ρ.comp φ
   hUnitary k := U'.hUnitary (φ k)
 
-/-- Explicit quadratic-twist unitary representation `k ↦ δ(projQ k) • U.ρ k` on `K`, where
-`δ : Q →* ℤˣ` is a quadratic character on the finite Galois quotient `Q`. At negative labels
-`δ(projQ k) = -1`, its trace literally negates `tr(U.ρ k)`. -/
+/-- Explicit quadratic-twist unitary representation `k ↦ δ(projQ k) • U.ρ k` on `K`, for
+abstract groups `K`, `Q`, a homomorphism `projQ : K →* Q`, and a character `δ : Q →* ℤˣ`. At
+negative labels `δ(projQ k) = -1`, its trace literally negates `tr(U.ρ k)`. -/
 def quadTwistRep {K Q : Type*} [Group K] [Group Q] {d : ℕ}
     (U : UnitaryMatrixRep K d) (δ : Q →* ℤˣ) (projQ : K →* Q) : UnitaryMatrixRep K d where
   ρ :=
@@ -88,7 +92,9 @@ def linearFixedSubspaceQ {G V : Type*} [Group G] [AddCommGroup V] [Module ℚ V]
 /-- Concrete `SL_2(ℚ)` group type (`{A : Matrix (Fin 2) (Fin 2) ℚ // A.det = 1}`). -/
 abbrev SL2Q : Type := Matrix.SpecialLinearGroup (Fin 2) ℚ
 
-/-- `SL_2(ℚ)` linear action on `(ℚ^2)^{⊗ 2q}` built directly from `sl2TensorAct`. -/
+/-- `ℚ`-linear endomorphism on `(ℚ^2)^{⊗ 2q}` built directly from `sl2TensorAct g.1`
+(input-first transpose / pullback tensor operator: applying `A` after `B` equals the operator for
+`B * A`; invariants are unchanged since transposition permutes `det = 1` matrices). -/
 def sl2TensorActLinear (q : ℕ) (g : SL2Q) :
     ((Fin (2 * q) → Fin 2) → ℚ) →ₗ[ℚ] ((Fin (2 * q) → Fin 2) → ℚ) where
   toFun T := sl2TensorAct g.1 T
@@ -100,18 +106,23 @@ def sl2TensorActLinear (q : ℕ) (g : SL2Q) :
     simp only [sl2TensorAct, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun u _ => by ring
 
-/-- Multi-factor Künneth piece for a single partition `(r, a : Fin r → ℕ)` of degree `2 * p`
-among `r` independent `SL_2(ℚ)` factors and CM degree `2 * (j - p)` inside a graded
-`LabeledCopyRealizationContext` `L`:
-- Each factor `s : Fin r` carries an `SL_2(ℚ)`-module `W s` (representing `⋀^{a s} V_s`) with
-  central `-1` parity `actW s (-1) x = (-1)^{a s} • x`, an invariant projection `projW s`
-  landing in `(W s)^{SL_2}`, and (when `a s = 2 * q_s` is even) a family of `SL_2`-equivariant
-  labeled-copy cup realizations `copyMap s ι : ((ℚ^2)^{⊗ 2 q_s}) →ₗ[ℚ] W s` whose images span
-  `W s` and whose ambient realization inside `L.A` is `L.cupTensor q_s (gen q_s ι)`.
-- The CM factor `W_Z` carries a `T`-invariant projection `projZ` landing in `cmHodgeAlg (2*(j-p))`.
-- The multi-factor invariant projections extend to commuting projections on the Künneth summand
-  `piece ≤ L.H (2 * j)` fixing every `SL_2^r × T`-invariant vector, deriving BOTH odd-factor
-  vanishing AND `LabeledCopyDescentContext.hEvenKunnethCup`! -/
+/-- Multi-factor Künneth piece record for `(r, degF : Fin r → ℕ)` satisfying
+`hDegSum : 2 * (j - p) + ∑ s, degF s = 2 * j` (with natural subtraction; only when `p ≤ j` must
+`∑ s, degF s = 2 * p`) inside an abstract `ℚ`-algebra with indexed subspaces
+`L : LabeledCopyRealizationContext` (distinct from a grading):
+- Each factor `s : Fin r` carries a family of linear maps `actW s : SL2Q → (W s →ₗ[ℚ] W s)`
+  (exterior-power identification `⋀^{degF s} V_s` is external) with central `-1` parity
+  `actW s (-1) x = (-1)^{degF s} • x`, a supplied map `projW s` with image in
+  `linearFixedSubspaceQ (actW s)` (`hProjWInv`; no idempotence law is required), and (when
+  `degF s = 2 * q_s` is even) supplied `SL_2`-equivariant spanning maps
+  `copyCup k : ((ℚ^2)^{⊗ 2 q_s}) →ₗ[ℚ] W s` in `hEvenFactorLift` whose ambient image in `L.A` is
+  `L.cupTensor q_s (gen q_s (ι k))`.
+- The complementary space `W_Z` carries a supplied map `projZ` with `toHZ (projZ z) ∈ cmHodgeAlg`
+  (`hProjZMem`; no idempotence law is required, and any torus action or commuting-projection
+  derivation is external to this record).
+- Taking `hInvPieceSpan` and the image laws as inputs, the bridge proves odd-factor vanishing and
+  the `hEvenKunnethCup` span inclusion for the supplied piece `P.invPiece` (identifying or
+  assembling each `kunnethTerm` from such pieces is external). -/
 structure KunnethPieceData (L : LabeledCopyRealizationContext)
     (cmHodgeAlg : ∀ d, Submodule ℚ (L.H d))
     (nonCMIdx : ℕ → Type)
@@ -120,15 +131,18 @@ structure KunnethPieceData (L : LabeledCopyRealizationContext)
   r : ℕ
   degF : Fin r → ℕ
   hDegSum : 2 * (j - p) + ∑ s : Fin r, degF s = 2 * j
-  /-- CM factor cohomology space in degree `2 * (j - p)` and its `T`-invariant subspace image. -/
+  /-- Complementary factor space in degree `2 * (j - p)` and supplied endomorphism
+  `projZ : W_Z →ₗ[ℚ] W_Z` with `toHZ (projZ z) ∈ cmHodgeAlg (2 * (j - p))` (torus-invariant
+  projection interpretation is external). -/
   W_Z : Type
   [instAddWZ : AddCommGroup W_Z]
   [instModWZ : Module ℚ W_Z]
   toHZ : W_Z →ₗ[ℚ] L.H (2 * (j - p))
   projZ : W_Z →ₗ[ℚ] W_Z
   hProjZMem : ∀ z : W_Z, toHZ (projZ z) ∈ cmHodgeAlg (2 * (j - p))
-  /-- Non-CM factor exterior-power modules `W s` (`⋀^{degF s} V_s`) with `SL_2(ℚ)` actions,
-  central `-1` parity, and `SL_2`-invariant projections `projW s`. -/
+  /-- Factor spaces `W s` with indexed linear-map families `actW s : SL2Q → (W s →ₗ[ℚ] W s)`
+  (exterior-power identification `⋀^{degF s} V_s` is external), central `-1` parity, and supplied
+  maps `projW s` whose images are fixed (`projW s x ∈ linearFixedSubspaceQ (actW s)`). -/
   W : Fin r → Type
   [instAddW : ∀ s, AddCommGroup (W s)]
   [instModW : ∀ s, Module ℚ (W s)]
@@ -137,17 +151,15 @@ structure KunnethPieceData (L : LabeledCopyRealizationContext)
     actW s (-1 : SL2Q) x = ((-1 : ℚ) ^ degF s) • x
   projW : ∀ s : Fin r, W s →ₗ[ℚ] W s
   hProjWInv : ∀ (s : Fin r) (x : W s), projW s x ∈ linearFixedSubspaceQ (actW s)
-  /-- Realization of each factor `W s` into the ambient cohomology ring `L.A`; products of a
-  projected CM invariant class `toHZ (projZ z)` with `SL_2`-invariant factor classes `xs s`
-  land in the potential-invariant subspace `L.H (2 * j)`. -/
+  /-- Realization of each factor `W s` into the ambient ring `L.A`; products of `toHZ (projZ z)`
+  with `SL_2`-invariant factor elements `xs s` land in `L.H (2 * j)`. -/
   toA : ∀ s : Fin r, W s →ₗ[ℚ] L.A
   hPieceMem : ∀ (z : W_Z) (xs : ∀ s : Fin r, W s),
     (∀ s : Fin r, xs s ∈ linearFixedSubspaceQ (actW s)) →
     (toHZ (projZ z)).1 * (List.ofFn (fun s : Fin r => toA s (xs s))).prod ∈ L.H (2 * j)
-  /-- The invariant Künneth piece `invPiece ≤ L.H (2 * j)` is contained in the span of
-  projected multi-factor pure products `pieceCup (projZ z) (fun s => projW s (xs s))`
-  (obtained by applying the commuting factor invariant projections `Π_Z ∘ ∏_s Π_s`, which fix
-  every `SL_2^r × T`-invariant vector). -/
+  /-- Supplied span premise: `invPiece ≤ L.H (2 * j)` is contained in the span of products
+  `(toHZ (projZ z)).1 * ∏_s toA s (projW s (xs s))` (motivating derivation via commuting
+  `SL_2^r × T` invariant projections is external to this record). -/
   invPiece : Submodule ℚ (L.H (2 * j))
   hInvPieceSpan : invPiece ≤
     Submodule.span ℚ
@@ -155,8 +167,10 @@ structure KunnethPieceData (L : LabeledCopyRealizationContext)
         v.1 = (toHZ (projZ z)).1 *
           (List.ofFn (fun s : Fin r => toA s (projW s (xs s)))).prod}
   /-- For every factor `s` of even degree `degF s = 2 * q`, `W s` is spanned by finitely many
-  labeled-copy `SL_2`-equivariant tensor-to-exterior cup maps `copyCup`, with completely
-  reducible `SL_2(ℚ)` action on `(ℚ^2)^{⊗ 2q}`. -/
+  labeled-copy linear maps `copyCup` commuting with `sl2TensorActLinear q` and `actW s` and
+  matching `L.cupTensor`, with supplied complete-reducibility / invariant-complement law
+  `hTensorCR` on the input-first transpose operator `sl2TensorActLinear q` (exterior-power
+  interpretation is external). -/
   hTensorCR : ∀ q : ℕ, IsCompletelyReducibleQ (sl2TensorActLinear q)
   hEvenFactorLift : ∀ (s : Fin r) (q : ℕ), degF s = 2 * q →
     ∃ (N : ℕ) (ι : Fin N → nonCMIdx q)

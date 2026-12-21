@@ -28,15 +28,17 @@ public import RMSatoTate.Defs.Core
    - Proves `tensorPairAct m A (c • A) (symAltPair m) = (A.det ^ m * c ^ m) • symAltPair m`.
    - Proves Tate-twist cancellation: when `A.det ≠ 0`,
      `tateTwistedPairAct m A c (symAltPair m) = (c ^ m) • symAltPair m`.
-   - Identifies the geometric `Gal(P'/F)`-invariant subspace `PairingLineGeomInvSubspace P R₁`
-     literally with `P.twistHomSubspace` (hence equal `finrank = P.twistHomDim`).
+   - Identifies the `Γ`-invariant subspace `PairingLineGeomInvSubspace P q R₁` (along a surjection
+     `q : Γ →* P.GalP'`) literally with `P.twistHomSubspace` (hence equal `finrank = P.twistHomDim`).
 2. **Theorem 4.1 Local Brauer Euler-Factor & Global Epsilon Induction:**
    - Proves `brauerCosetCharSum B b g = (|subJ b|⁻¹) * ∑_{x ∈ GalH'} ...` directly from
      abelian invariance of 1D characters `B.charJ b`.
    - Deduces the exact `m`-th local log-Euler coefficient identity from `B.hBrauerChar`, the
-     exact signed local Euler-factor product `∏_b (localFactor b u)^{d_b} = targetLocalFactor u`
-     on `Re u > 1` (original and dual), and global product-1 cancellation `∏_v c_v = 1` of local
-     epsilon-induction constants (`∏_{v ∈ S_places} eps_target_loc v u = B.ε u`).
+     exact signed local and finite-set Euler-factor products on `Re u > 1` (original and dual),
+     shifted global matches `B.Λ = L.q_loc * L.L_incomplete_shifted` (and dual) from supplied
+     convergence along `exhaust`, and the global epsilon equality
+     `∏_{v ∈ S_places} eps_target_loc v u = B.ε u` from the supplied product-1 law
+     `hGlobalConstProd`, `hLocalEpsInd`, and `hFactorEpsProd`.
 -/
 
 @[expose] public section
@@ -354,10 +356,13 @@ Euler-Factor / Global Epsilon-Induction Bridge):**
    (`symAltPair m (fun _ => 0) (fun _ => 1) = (m! : ℂ) ≠ 0`).
 2. `tensorPairAct m A (c • A) (symAltPair m) = (A.det ^ m * c ^ m) • symAltPair m`, and when
    `A.det ≠ 0`, `tateTwistedPairAct m A c (symAltPair m) = (c ^ m) • symAltPair m`.
-3. `PairingLineGeomInvSubspace P R₁ = P.twistHomSubspace` (with equal `finrank = P.twistHomDim`).
-4. From `B.hBrauerChar`, proves the coset-sum character identity, the exact signed local
-   Euler-factor products on `Re u > 1` (original & dual), and global product-1 cancellation
-   `∏_{v ∈ S_places} eps_target_loc v u = B.ε u`. -/
+3. `PairingLineGeomInvSubspace P q R₁ = P.twistHomSubspace` (comparing `Γ`-invariance along
+   surjection `q : Γ →* P.GalP'` with `P.twistHomSubspace`, giving equal `finrank = P.twistHomDim`).
+4. From `B.hBrauerChar`, proves the coset-sum character identity, the exact signed local and
+   finite-set Euler-factor products on `Re u > 1` (original & dual), shifted global matches from
+   supplied convergence along `exhaust`, and the global epsilon equality
+   `∏_{v ∈ S_places} eps_target_loc v u = B.ε u` from the supplied product-1 law
+   `hGlobalConstProd`, `hLocalEpsInd`, and `hFactorEpsProd`. -/
 theorem theorem_4_1_pairing_line_and_brauer_local_bridge_proof
     {R : PairRepresentationData} {A : SimultaneousAutomorphyContext}
     (B : BrauerProductData R A)

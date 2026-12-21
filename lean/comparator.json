@@ -1,0 +1,20 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "RMSatoTateRegistry.theorem_2_2_prime_estimates",
+    "RMSatoTateRegistry.corollary_2_3_field_estimates",
+    "RMSatoTateRegistry.theorem_3_4_pure_tensor_comparison",
+    "RMSatoTateRegistry.theorem_3_4_global_clifford_representation_application",
+    "RMSatoTateRegistry.theorem_3_5_all_rep_sato_tate_application",
+    "RMSatoTateRegistry.theorem_3_6_strong_tate",
+    "RMSatoTateRegistry.theorem_4_1_brauer_complement_transfer_application"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

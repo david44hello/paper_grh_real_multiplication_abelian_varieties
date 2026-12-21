@@ -47,8 +47,9 @@ import RMSatoTate.Proofs.Section4Completed
 # Canonical Statements
 
 Every main theorem, proposition, lemma, corollary, and remark of
-*Joint Sato--Tate, strong Tate and the generalized Riemann hypothesis for abelian varieties
-with real multiplication*, together with linked non-vacuity stress witnesses.
+*Generalized Riemann Hypothesis Proven for Abelian Varieties with Real Multiplication over Totally
+Real and CM Fields* (v2), together with separate synthetic non-vacuity stress witnesses for
+selected context structures.
 -/
 
 public section
@@ -108,7 +109,8 @@ theorem theorem_2_2_submodular_split
     (∑ k : Fin n, S.cost (P ⊓ J k)) ≤ S.cost P + ∑ k : Fin n, S.cost (J k) :=
   RMSatoTate.Proofs.theorem_2_2_submodular_split S P n J hDisj
 
-/-- **Theorem 2.2 (Oscillating profile mixture bounds)**. -/
+/-- **Theorem 2.2 (Numerical oscillating-interval weight bound and linear-combination identity on
+`OscillatingIntervalData`)**. -/
 theorem theorem_2_2_oscillating_mixture (O : OscillatingIntervalData) (v₁ v₂ : ℝ) :
     (|O.d₁ O.a| / 4 + |O.d₂ O.a| / 4 +
       (∫ y in O.a..O.c, |O.d₁' y|) / 4 + (∫ y in O.a..O.c, |O.d₂' y|) / 4) ≤ 1 ∧
@@ -140,7 +142,7 @@ theorem theorem_2_2_prime_estimates (E : PrimeEstimateContext) :
     DifferentiableOn ℂ E.logEulerLimit (HalfPlaneGt ((1 : ℝ) / 2)) :=
   RMSatoTate.Proofs.theorem_2_2_prime_estimates E
 
-/-- **Theorem 2.2 application (Expected-cost independent-band prefix-retention profile construction)**. -/
+/-- **Theorem 2.2 application (Indexed-band expected-cost deduction from supplied `ManyIntervalProfileContext` laws)**. -/
 theorem theorem_2_2_many_interval_profile_application (M : ManyIntervalProfileContext) :
     (∃ C_U : ℝ, 0 ≤ C_U ∧ ∀ α : ℝ, ∀ X : ℝ, 1 ≤ X →
       (M.fejerRamp α X).re ≤ C_U * X * Real.log (2 + |α|)) ∧
@@ -211,7 +213,8 @@ theorem lemma_3_1_rm_plane_dichotomy (I : RMPlaneDichotomyInput) :
     Xor I.isStronglyIrredSL2 I.isCMWithCommonSign :=
   RMSatoTate.Proofs.lemma_3_1_rm_plane_dichotomy_proof I
 
-/-- **Lemma 3.1 companion (Open-subgroup-to-global quadratic twist rigidity)**. -/
+/-- **Lemma 3.1 companion (Normal-subgroup-to-global quadratic twist rigidity given equal nonzero
+determinants on all of `Γ`; openness is part of the application)**. -/
 theorem lemma_3_1_open_subgroup_quadratic_twist
     {Γ : Type*} [Group Γ] (P : OpenSubgroupTwistContext Γ) :
     ∃ δ : Γ → ℂ,
@@ -234,8 +237,11 @@ theorem lemma_3_2_connected_kernel (K : ConnectedKernelContext) :
     (∀ n : Fin K.c → ℤ, K.annMeasured n ↔ K.resT n = 0) :=
   RMSatoTate.Proofs.lemma_3_2_connected_kernel_proof K
 
-/-- **Lemma 3.2 application (`SU(2)` closed-subgroup elimination via `Sym^4` pole order at `1`
-and two-sided CM subtorus annihilator equivalence `annMeasured n ↔ resT n = 0`)**. -/
+/-- **Lemma 3.2 application (Elimination of `.insideNormalizerOfTorus` given `hInfinite`,
+combining the exponential unit from the induced prime estimates with separately supplied
+meromorphy, Euler, simple zeta pole and nonnegative-order laws plus `hNormalizerModel`, and
+two-sided annihilator equivalence `annMeasured n ↔ resT n = 0`; subgroup, `Sym^4`, and
+cuspidality interpretations are external)**. -/
 theorem lemma_3_2_monodromy_su2_and_torus_application (M : MonodromyImageAndTorusContext) :
     (∀ i : Fin M.r, M.cls i = .fullSU2) ∧
     (∀ n : Fin M.c → ℤ, M.annMeasured n ↔ M.resT n = 0) :=
@@ -314,11 +320,15 @@ theorem theorem_3_5_cocycle_coboundary
     ∃ b : V, ∀ g : G, C.c g = b - C.act g b :=
   RMSatoTate.Proofs.theorem_3_5_cocycle_coboundary C
 
-/-- **Theorem 3.5 (Quantitative all-character & continuous-class-function joint Sato--Tate law)**.
-On ONE fixed compact group `K`, finite Galois quotient `Q`, left-invariant Haar expectation
-`haarK`, and sample sequence `samples x`: proves `O(√x log(2x))` bounds for EVERY character
-`J.charK j` and for `π_D^S(C; x)`, empty-condition vanishing for ALL `f : C(J.K, ℂ)`, and
-unconditional conditional Haar equidistribution for EVERY continuous class function `f : C(J.K, ℂ)`. -/
+/-- **Theorem 3.5 (Quantitative class-function joint Sato--Tate law)**.
+On ONE fixed compact group `K`, abstract finite discrete quotient `Q` (with Galois interpretation
+external), left-invariant Haar expectation `haarK`, and sample sequence `samples x` (where `piD`
+is the total sample count `(samples x).card`; identifying `samples x` with retained primes up to
+`x` is external): proves `O(√x log(2x))` discrepancy bounds (after subtracting the Haar main terms)
+for every finite linear combination of the supplied continuous class functions `J.charK j` and for
+`piDC x - muC · piD x`, empty-condition vanishing for all `f : C(J.K, ℂ)`, and conditional Haar
+equidistribution for every continuous class function `f : C(J.K, ℂ)` when `J.C` is nonempty
+(given the typed inputs). -/
 theorem theorem_3_5_joint_sato_tate (J : JointSatoTateContext) :
     0 ≤ J.muC ∧ J.muC ≤ 1 ∧
     (J.C.Nonempty ↔ 0 < J.muC) ∧
@@ -334,10 +344,11 @@ theorem theorem_3_5_joint_sato_tate (J : JointSatoTateContext) :
         (nhds (J.haarIntegral f / (J.muC : ℂ)))) :=
   RMSatoTate.Proofs.theorem_3_5_joint_sato_tate J
 
-/-- **Theorem 3.5 companion (Unconditional continuous pushforward to products, powers, and forms)**.
-Given any continuous surjective compact monodromy map `φ : base.K →* G'`, proves exact
-restricted pushforward mass `pushforwardHaarC 1 = muC` and unconditional conditional Haar
-equidistribution for EVERY continuous class function `f : C(P.G', ℂ)`. -/
+/-- **Theorem 3.5 companion (Continuous pushforward along a compact quotient)**.
+Given a continuous surjective homomorphism `φ : base.K →* G'` onto a compact group `G'`, proves
+restricted pushforward mass `pushforwardHaarC 1 = muC` and conditional Haar equidistribution
+for every continuous class function `f : C(P.G', ℂ)` when `P.base.C` is nonempty (identifying
+products, powers, and geometrically isogenous forms with `φ` is external). -/
 theorem theorem_3_5_pushforward_forms (P : FormPushforwardContext) :
     P.pushforwardHaarC 1 = (P.base.muC : ℂ) ∧
     (P.base.C.Nonempty → ∀ f : C(P.G', ℂ), IsClassFunction f →
@@ -345,10 +356,12 @@ theorem theorem_3_5_pushforward_forms (P : FormPushforwardContext) :
         (nhds (P.pushforwardHaarC f / (P.base.muC : ℂ)))) :=
   RMSatoTate.Proofs.theorem_3_5_pushforward_forms P
 
-/-- **Theorem 3.5 application (All finite-dimensional unitary representation characters via
-exact Peter--Weyl decomposition, deriving `hPointwiseTrace`, `hAllCharSum`, and `hTrivFieldSum`
-from Theorem 3.4 `PureTensorComparisonContext` instances on ONE fixed sample, plus continuous
-pushforward to products, powers, and geometrically isogenous forms)**. -/
+/-- **Theorem 3.5 application (All finite-dimensional unitary representation characters with
+continuous trace via supplied exact finite decomposition and dense-span continuous class functions,
+deriving the pointwise complement identities, `hAllCharSum`, and `hTrivFieldSum` from Theorem 3.4
+`PureTensorComparisonContext` instances on ONE fixed sample, plus continuous pushforward along a
+continuous surjective homomorphism onto a compact group; geometric identification of products,
+powers, and geometrically isogenous forms is external)**. -/
 theorem theorem_3_5_all_rep_sato_tate_application (A : AllRepJointSatoTateContext) :
     (∀ (d : ℕ) (U : UnitaryMatrixRep A.K d)
       (hCont : Continuous (fun k : A.K => Matrix.trace (U.ρ k))),
@@ -371,7 +384,9 @@ theorem theorem_3_5_all_rep_sato_tate_application (A : AllRepJointSatoTateContex
   RMSatoTate.Proofs.theorem_3_5_all_rep_sato_tate_application A
 
 /-- **Theorem 3.6 companion (Catalan count, `SL_2`-invariance, leading-word linear independence,
-and spanning of `SL_2`-invariants by noncrossing pairwise alternating 2-tensors)**. -/
+and conditional spanning of any submodule `W` containing the noncrossing pairwise alternating
+2-tensors given `finrank ℚ W ≤ Nat.card (NoncrossingPairing m)`; unconditional dimension bound
+and spanning of `sl2TensorInvSubspace m` are proved in `theorem_3_6_sl2_invariants_unconditional`)**. -/
 theorem theorem_3_6_catalan_sl2_invariants (m : ℕ) :
     (m + 1) * sl2InvMultiplicity m = Nat.choose (2 * m) m ∧
     0 < sl2InvMultiplicity m ∧
@@ -393,9 +408,10 @@ theorem theorem_3_6_sl2_invariants_unconditional (m : ℕ) :
       sl2TensorInvSubspace m :=
   RMSatoTate.Proofs.theorem_3_6_sl2_invariants_unconditional m
 
-/-- **Theorem 3.6 application (Unified graded-algebra labeled-copy descent deriving
-`hAltToLefschetz`, `AlgY (2 * j) = ⊤`, `rationalCycleSubspace = tateSubspace`, and
-rational-to-`K` scalar-extension rank equality on the SAME cohomology object `D`)**. -/
+/-- **Theorem 3.6 application (Unified abstract `ℚ`-algebra labeled-copy descent deriving the
+alternating-product conclusion, `AlgY (2 * j) = ⊤`, `rationalCycleSubspace = tateSubspace`, and
+rational-to-`K` scalar-extension rank equality on ONE object `D`; ambient grading and cohomology
+interpretations are external)**. -/
 theorem theorem_3_6_labeled_copy_and_basechange_application
     (D : LabeledCopyDescentContext) :
     (∀ (q : ℕ) (ι : D.nonCMIdx q) (P : NoncrossingPairing q),
@@ -423,7 +439,10 @@ theorem theorem_3_6_isogeny_galois_descent (C : IsogenyGaloisDescentContext) :
     Module.finrank ℚ C.rationalCycleSubspace = Module.finrank ℚ C.tateSubspace :=
   RMSatoTate.Proofs.theorem_3_6_isogeny_galois_descent C
 
-/-- **Theorem 3.6 (Strong Tate conjecture in every codimension over `D / F`)**. -/
+/-- **Theorem 3.6 (Conditional Strong Tate equality in every codimension over `D / F`)**:
+given `StrongTateAnalyticContext`, `IsogenyGaloisDescentContext`, `hMatchJ`, and `hMatchDim`,
+proves that at `u = 1` minus the meromorphic order equals the fixed rank and equals the
+rational cycle rank (geometric identification with algebraic cycle classes is external). -/
 theorem theorem_3_6_strong_tate
     (A : StrongTateAnalyticContext) (C : IsogenyGaloisDescentContext)
     (hMatchJ : A.j = C.j)
@@ -454,7 +473,9 @@ theorem remark_4_2_sl2_pairing_dim_application (m n : ℕ) (P : PairRepresentati
       P.connectedPairingDim :=
   RMSatoTate.Proofs.remark_4_2_sl2_pairing_dim_application_proof m n P
 
-/-- **Lemma 4.3 (Simultaneous potential automorphy and universal solvable descent)**. -/
+/-- **Lemma 4.3 (Overfield properties and propagation of `hasCuspidalRealization` from
+`H'` to each eligible `K` by supplied implications along a finite sequence. Nested fields and
+cyclic extensions are part of the arithmetic interpretation)**. -/
 theorem lemma_4_3_simultaneous_automorphy (S : SimultaneousAutomorphyContext) :
     S.subField S.fieldP S.fieldH' ∧
     S.sigOf S.fieldH' = .cm ∧
@@ -512,10 +533,13 @@ theorem theorem_4_1_completed_grh (C : CompletedLFunctionContext) :
   RMSatoTate.Proofs.theorem_4_1_completed_grh_proof C
 
 /-- **Lemma 4.3 & Theorem 4.1 application (General termwise Fejér--Laplace transform for
-arbitrary coefficients, analytic continuation of the Laplace transform from `z > 1 / 2` to
-all `z > 0`, bound common Galois CM field `H' = Y · B^{nor}` containing both `P` and `B^{nor}`,
-omitted-Euler-factor unit `R_S`, Corollary 2.3 ramp derivation, and FULL 12-conjunct
-`theorem_4_1_completed_grh` specialization on ONE unified context `B`)**. -/
+arbitrary coefficients, Schwarz-reflection extension of the equality of supplied holomorphic
+`laplaceHol` with `-Re(B'/B)` from `z > 1 / 2` to all `z > 0`, derived properties of the
+common Galois CM overfield `H' = Y · B^{nor}` containing both `P` and `B^{nor}`, propagation of
+`hasCuspidalRealization` from `H'` to each eligible `K` via the supplied finite sequence of
+implications (adjacent inclusions and cyclicity are external), local ratios built from supplied holomorphic units `R_S`, `Γ_F`, `q_loc`, `q_loc_dual`
+(omitted-place/bad-place/archimedean interpretations external), Corollary 2.3 ramp derivation, and
+12-conjunct `theorem_4_1_completed_grh` specialization on unified context `B`)**. -/
 theorem theorem_4_1_brauer_complement_transfer_application
     (B : BrauerComplementTransferContext) :
     let S := B.cmField.toSimultaneousAutomorphyContext
@@ -555,9 +579,11 @@ theorem theorem_4_1_brauer_complement_transfer_application
       s.re = ((B.rep.scope.weight : ℝ) + 1) / 2) :=
   RMSatoTate.Proofs.theorem_4_1_brauer_complement_transfer_application_proof B
 
-/-! ### Linked Non-Vacuity Stress Witnesses -/
+/-! ### Synthetic Non-Vacuity Stress Witnesses -/
 
-/-- **Non-vacuity stress suite** testing all ten concrete witnesses. -/
+/-- **Synthetic non-vacuity stress suite** proving ten separate existential consistency witnesses
+for selected context structures (empty retained primes in prime/field helpers; both completion
+examples inhabit only the weaker `CompletedLFunctionContext`). -/
 theorem non_vacuity_stress_witnesses :
     (∃ (M : MarkedRestrictionCrossing (Multiplicative (ZMod 2)) Unit (Multiplicative (ZMod 2)) 1),
       M.r () ≠ 1) ∧
@@ -591,8 +617,9 @@ theorem non_vacuity_stress_witnesses :
 
 /-! ### Arithmetic Bridges (Sections 2, 3, and 4) -/
 
-/-- **Proposition 2.1 bridge (Ordered-line return, sign-changing square, unit-quaternion
-constraint, and coset-lift conjugation eigenvalue transport)**. -/
+/-- **Proposition 2.1 bridge (Ordered-line return: diagonal for `ε = 1`, anti-diagonal mapping
+each coordinate line into the opposite one with scalar square for `ε = -1`, separate
+unit-quaternion and invertible conjugation clauses, and norm-one power formula)**. -/
 theorem proposition_2_1_ordered_line_transport_bridge
     {G C : Type*} [Group G] [MulAction G C]
     (F : DiagonalizedCMField G C) :
@@ -656,8 +683,11 @@ theorem proposition_2_1_marked_clifford_transport_bridge {Place : Type}
         (Function.minimalPeriod (fun q : T.signTorus.GD ⧸ T.stab o => T.frobLabel v • q) y) y) :=
   RMSatoTate.Proofs.proposition_2_1_marked_clifford_transport_bridge_export T
 
-/-- **Theorem 2.2 bridge (Distinct-band independence on `[0, X]` with `bandLen < log 2` and
-bi-invariant Haar averaging deriving `hSumOutcomeExpectExpand` and `profileLin = 0`)**. -/
+/-- **Theorem 2.2 bridge (For `1 ≤ X`, supplied two-evaluation distinct-band expectation
+factorization and per-band mean on `[0, X]` with `bandLen < log 2`, Fubini interchange, entry
+integrability independent of `X`, and normalized bi-invariant functional `GroupHaarExpectation` —
+Haar integration realization external — proving the displayed summed expected-correlation expansion
+for `1 ≤ X` with literal zero linear contribution)**. -/
 theorem theorem_2_2_independent_band_expansion_bridge (I : IndependentBandProfileData)
     (frameBase : ℕ → I.H → I.H) :
     ∀ α X : ℝ, 1 ≤ X →
@@ -680,7 +710,8 @@ theorem theorem_2_2_independent_band_expansion_bridge (I : IndependentBandProfil
   RMSatoTate.Proofs.theorem_2_2_independent_band_expansion_bridge I frameBase
 
 /-- **Corollary 2.3 bridge (Finite-index induced unitary representation `Ind_{H_D}^H W` with
-proved Frobenius-reciprocity invariant vanishing and `FieldPrimeContext.hInducedOrbit`)**. -/
+invariant vanishing from `D.hWNoInv` by Frobenius reciprocity and numerical orbit identity from finite
+support `supp` and real weights `prob`; probability-law conditions are external)**. -/
 theorem corollary_2_3_hInducedOrbit_bridge (D : InducedFieldOrbitBridgeData) :
     ∃ U : UnitaryMatrixRep D.H (D.idx * D.d),
       (∀ h : D.H, U.ρ h = inducedBlockMatrix D.H_D D.cosetEquiv D.W h) ∧
@@ -692,8 +723,10 @@ theorem corollary_2_3_hInducedOrbit_bridge (D : InducedFieldOrbitBridgeData) :
   RMSatoTate.Proofs.corollary_2_3_hInducedOrbit_bridge_export D
 
 /-- **Lemma 3.1 bridge (Hodge real-multiplication plane classification across all real embeddings
-without simplicity, separating the connected-reductive `SL_2` step and deriving the totally
-imaginary CM field and common Galois sign character)**. -/
+of a field `E` admitting a real embedding, without simplicity, separating the connected-reductive
+`SL_2` step and, in the `dim_E D = 2` case, deriving `D = E[δ]` with `δ² < 0` at every real
+embedding and one common sign character; CM-field specialization when `E` is a totally real
+number field is external)**. -/
 theorem lemma_3_1_hodge_plane_classification_bridge (H : HodgeRMPlaneContext)
     (factor : RealMultiplicationFactor)
     (hDimEq : factor.centralizerDimOverE = Module.finrank H.E (rmCommSubalgebra H.ρ))
@@ -730,8 +763,10 @@ theorem lemma_3_2_trace_square_density_bridge (Z : TraceSquareZariskiContext) :
       ¬ IsProjectiveLinkSet (Set.range (fun s : Z.Sample => (Z.measRet i s, Z.measRet j s)))) :=
   RMSatoTate.Proofs.lemma_3_2_trace_square_density_bridge_proof Z
 
-/-- **Theorem 3.4 bridge (Finite-extension algebraic descent via Frobenius induction `Ind_B^{K_D}`
-with proved subquotient/induction complete reducibility and Zariski-density extension to `K_D`)**. -/
+/-- **Theorem 3.4 bridge (Finite-extension descent via Frobenius induction `Ind_B^{K_D}`
+with proved subquotient/induction complete reducibility and abstract `K_D`-action extension from
+`FiniteExtensionDescentContext` together with separate theorem argument `hZariskiDense`;
+algebraic-group interpretation of `K_D` is external)**. -/
 theorem theorem_3_4_finite_extension_descent_bridge (D : FiniteExtensionDescentContext)
     (hZariskiDense : ∀ (f : FrobIndSpace D.B D.actB) (φ : FrobIndSpace D.B D.actB →ₗ[ℂ] ℂ),
       (∀ g : D.Γ_D, φ (frobIndAct D.B D.actB (D.ι g) f) = φ f) →
@@ -752,8 +787,10 @@ theorem theorem_3_4_finite_extension_descent_bridge (D : FiniteExtensionDescentC
       linearFixedSubspace actKD = linearFixedSubspace D.actΓD :=
   RMSatoTate.Proofs.theorem_3_4_finite_extension_descent_bridge D hZariskiDense
 
-/-- **Theorem 3.4 bridge (Descended algebraic `K_D` Frobenius-power trace match and odd-weight
-double-cover central-element invariant vanishing)**. -/
+/-- **Theorem 3.4 bridge (Descended abstract `K_D` Frobenius-power trace match and odd-weight
+invariant vanishing for any element `z_cent : D.K_D` acting by `(-1)^w • id`, from
+`FiniteExtensionDescentContext` together with separate theorem argument `hZariskiDense`;
+algebraic-group and central double-cover interpretations are external)**. -/
 theorem theorem_3_4_descent_trace_and_parity (D : FiniteExtensionDescentContext)
     [FiniteDimensional ℂ D.M_space]
     (hZariskiDense : ∀ (f : FrobIndSpace D.B D.actB) (φ : FrobIndSpace D.B D.actB →ₗ[ℂ] ℂ),
@@ -776,8 +813,12 @@ theorem theorem_3_4_descent_trace_and_parity (D : FiniteExtensionDescentContext)
   RMSatoTate.Proofs.theorem_3_4_descent_trace_and_parity D hZariskiDense w z_cent
 
 /-- **Remark 4.2 & Theorem 4.1 bridge (Tate-twist determinant cancellation on `Sym^m ⊗ Sym^m`
-for an arbitrary infinite group `Γ ↠ GalP'`, local/global Brauer Euler-factor product convergence
-on `Re u > 1` with inverse-Frobenius dual characters, and product-1 local epsilon cancellation)**. -/
+for an arbitrary, possibly infinite group `Γ` with surjection `q : Γ →* R.GalP'` (`hqSurj`),
+using `hDetNe` explicitly although it follows from the homomorphism law for `R₁`,
+signed local and finite-set Brauer
+Euler-factor product identities on `Re u > 1` with inverse-Frobenius dual characters plus shifted
+global matches given supplied convergence along `exhaust`, and global epsilon equality given the
+supplied product-1 law `hGlobalConstProd`, `hLocalEpsInd`, and `hFactorEpsProd`)**. -/
 theorem theorem_4_1_pairing_line_and_brauer_local_bridge
     {R : PairRepresentationData} {A : SimultaneousAutomorphyContext}
     (B : BrauerProductData R A)
@@ -818,7 +859,7 @@ theorem theorem_4_1_pairing_line_and_brauer_local_bridge
 
 /-- **Theorem 3.5 bridge (Normalized descended forms along arbitrary continuous homomorphisms
 `φ : A.K →* G'` and full-label quadratic twists `quadTwistRep U δ projFull` on `Q_full`
-independent of the conditioning quotient `A.Q`, with exact product-character fixed-rank Haar
+independent of the conditioning quotient `A.Q`, with exact auxiliary-product fixed-rank Haar
 means, same-sample sums, `O(√x log(2x))` bounds, and conditional Haar equidistribution for
 every continuous class function)**. -/
 theorem theorem_3_5_twisted_form_and_pushforward_bridge (A : AllRepJointSatoTateContext) :
@@ -885,9 +926,10 @@ theorem theorem_3_5_twisted_form_and_pushforward_bridge (A : AllRepJointSatoTate
               (A.muC : ℂ))))) :=
   RMSatoTate.Proofs.theorem_3_5_twisted_form_and_pushforward_bridge_proof A
 
-/-- **Theorem 3.6 bridge (Multi-factor Künneth invariant factorization, central `-1` odd-factor
-vanishing, and `SL_2`-equivariant exterior-power lift from labeled tensor copies — including the
-empty non-CM product `r = 0` — deriving `LabeledCopyDescentContext.hEvenKunnethCup` directly)**. -/
+/-- **Theorem 3.6 bridge (Multi-factor Künneth piece odd-factor vanishing and `SL_2`-equivariant
+labeled-copy invariant lift — including the empty non-CM product `r = 0` — proving the
+`hEvenKunnethCup` span inclusion for a supplied piece `P.invPiece`; torus/commuting-projection/
+exterior-power interpretations and assembling each `kunnethTerm` from supplied pieces are external)**. -/
 theorem theorem_3_6_kunneth_invariant_span_bridge
     {L : LabeledCopyRealizationContext}
     {cmHodgeAlg : ∀ d, Submodule ℚ (L.H d)}

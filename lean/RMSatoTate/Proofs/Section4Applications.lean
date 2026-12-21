@@ -22,7 +22,7 @@ public import RMSatoTate.Proofs.Section3Comparison
 public import RMSatoTate.Proofs.Section4Completed
 
 /-!
-# Section 4 Application Proofs (Lane A)
+# Section 4 Application Proofs
 
 Proves:
 - `remark_4_2_sl2_pairing_dim_application_proof`

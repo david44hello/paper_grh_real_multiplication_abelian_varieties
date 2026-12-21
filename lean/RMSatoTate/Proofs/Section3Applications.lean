@@ -27,11 +27,12 @@ public import RMSatoTate.Defs.Core
 public import RMSatoTate.Proofs.Section3Comparison
 
 /-!
-# Section 3 Application Proofs (Lane A)
+# Section 3 Application Proofs
 
 Proves:
 - `lemma_3_2_monodromy_su2_and_torus_application_proof`
 - `theorem_3_6_labeled_copy_and_basechange_core`
+- `theorem_3_4_global_clifford_representation_application_proof`
 -/
 
 public section
@@ -42,7 +43,7 @@ open RMSatoTate.Defs
 
 namespace RMSatoTate.Proofs
 
-/-! ### Lemma 3.2 application: Thm. 3.4 `Sym^4` pole order + paper-direction CM torus comparison -/
+/-! ### Lemma 3.2 application: Acyclic Cor. 2.3 `Sym^4` pole order + paper-direction CM torus comparison -/
 
 private lemma sym4X2Y2_ne_zero : sym4X2Y2 ≠ 0 := by
   intro h
@@ -1365,7 +1366,7 @@ theorem theorem_3_4_global_clifford_representation_application_proof
           · simp [Matrix.blockDiagonal'_apply, ho]
         rw [hH, hMul, hu]
         ext i j; simp [Matrix.reindex_apply, Matrix.one_apply] }
-  -- 1. Global trace match at every actual return power `(G.retH v) ^ j`
+  -- 1. Global trace match at every positive return power `(G.retH v) ^ j`
   have hClifford := clifford_orbit_power_trace_match_proof G.C.clifford
   have hTraceMatch : ∀ (v : G.C.complementField.Place) (j : ℕ), 1 ≤ j →
       Matrix.trace (P_H.ρ ((G.retH v) ^ j)) = G.C.clifford.traceH v j ∧

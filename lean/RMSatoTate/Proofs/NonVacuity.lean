@@ -31,33 +31,41 @@ public import RMSatoTate.Defs.Core
 public import RMSatoTate.Defs.Scope
 
 /-!
-# Linked Non-Vacuity Stress Witnesses
+# Synthetic Non-Vacuity Stress Witnesses
 
-Concrete non-degenerate witnesses proving every context structure in `RMSatoTate.Defs`
-is genuinely satisfiable under all ten stress cases:
-1. Completely split prime (`a = 1`) with non-identity unit Frobenius `r () ≠ 1`.
-2. `MeasurementGroupContext` with `|G| = 2` and exact minimal period `residueDeg = 2`.
-3. Non-deterministic fair `±1` `PrimeEstimateContext` (`d = 1`, `U^H = 0`) with `b 2 1 = 0`
-   and `b 2 2 = 1` (impossible for any deterministic scalar!).
-4. `SignGroupedTorusContext` with `c = 2` and nontrivial CM sign character `ε 1 ≠ 1`.
-5. Compact left-translation-invariant `JointSatoTateContext` on `K = Q = ZMod 2` with
-   dense continuous class-function character basis (`CharIdx := Fin 2`) for both a
-   proper nonempty Galois condition (`C = {1}`, `haarIntegral f = 1 ≠ 0`, `muC = 1 / 2`) and
-   the empty condition (`C = ∅`, `muC = 0`, `∀ f, haarIntegral f = 0`).
-6. Purely non-CM graded `IsogenyGaloisDescentContext` at `j = 1` (`E²` model) with
-   `finrank ℚ (H_Y 0) = 1`, `kunnethTerm 0 = ⊥`, PROVED `finrank ℚ (sl2TensorInvSubspace q) ≤ 1`
-   for `q ∈ {0, 1}`, and exact geometric rank `3` descending to exact `D`-rank `2`.
-7. `PairRepresentationData` testing mixed-signature auxiliary `δ` genuinely nontrivial on
-   `ker resP` (`∃ g', resP g' = 1 ∧ δ g' ≠ 1`, `m = n = 1`, `tauFixedDim = 1`, `invariantDim = 0`).
-8. `PureTensorComparisonContext` at negative odd weight `w = -1`.
-9. Synthetic meromorphic `CompletedLFunctionContext` for `m = n = 0` (`factor₁ = none`,
-   `factor₂ = none`, `e = 1`) with nontrivial discriminant-power epsilon `ε_F 2 ≠ 1`,
-   genuine positive meromorphic order `(0 : WithTop ℤ) < meromorphicOrderAt Λ_F (1 / 2)`,
-   and `continuedQuotient (1 / 2) = 1`.
-10. Synthetic `CompletedLFunctionContext` for `m = n = 2` (`e = 1`) strictly bound to
-    `D = F` (field ID + signature), `weight = 4`, `toyRMFactor ∈ comp.scope.factors`,
-    nontrivial Galois fixed-field correspondence on `Gal(H'/F) = ZMod 2`, and a non-constant
-    factor with `d 1 = -1 < 0`.
+Ten separate synthetic consistency witnesses (proved as individual existentials in
+`non_vacuity_stress_witnesses_proof`, NOT a simultaneous or arithmetic family, and covering only
+selected context structures in `RMSatoTate.Defs`, with `isRetainedPrime := fun _ => False` — no
+retained primes — in the prime/field helpers and with both completion witnesses inhabiting only the
+weaker `CompletedLFunctionContext`, not `BrauerComplementTransferContext`):
+1. Synthetic `MarkedRestrictionCrossing` (`a = 1` on `Multiplicative (ZMod 2)`, motivated by a
+   completely split prime) with non-identity unit Frobenius `r () ≠ 1`.
+2. Synthetic `MeasurementGroupContext` with `|G| = 2` and exact minimal period `residueDeg = 2`.
+3. Synthetic fair `±1` `PrimeEstimateContext` (`d = 1`, `U^H = 0`, empty retained-prime set
+   `isRetainedPrime := fun _ => False`) with `b 2 1 = 0` and `b 2 2 = 1` (impossible for any
+   deterministic scalar).
+4. Synthetic `SignGroupedTorusContext` with `c = 2` and nontrivial sign character `ε 1 ≠ 1`.
+5. Synthetic `JointSatoTateContext` on the abstract discrete compact group `K = Q = ZMod 2`
+   (empty retained-prime helpers) with a continuous class-function family whose complex linear span
+   is uniformly dense (`CharIdx := Fin 2`) for both a proper nonempty condition (`C = {1}`, `haarIntegral 1 ≠ 0`,
+   `muC = 1 / 2`) and the empty condition (`C = ∅`, `muC = 0`, `∀ f, haarIntegral f = 0`).
+6. Synthetic graded `IsogenyGaloisDescentContext` at `j = 1` (toy `E²`-motivated model, not an
+   algebraic variety) with `finrank ℚ (H_Y 0) = 1`, `kunnethTerm 0 = ⊥`, PROVED
+   `finrank ℚ (sl2TensorInvSubspace q) ≤ 1` for `q ∈ {0, 1}`, and rank `3` descending to rank `2`.
+7. Synthetic `PairRepresentationData` (motivated by Remark 4.2's mixed-signature auxiliary `δ`
+   nontrivial on `ker resP`, but using `GalP = Unit`, `GalP' = Multiplicative (ZMod 2)`, `resP = 1`,
+   `δ = signCharZMod2`, and `baseSignature = twistSignature = .totallyReal` — supplying no actual
+   `ℚ(√5)` or mixed-signature number field) with `m = n = 1`, `tauFixedDim = 1`, `invariantDim = 0`.
+8. Synthetic `PureTensorComparisonContext` at negative odd weight `w = -1` (empty retained-prime
+   helper).
+9. Synthetic meromorphic model for the weaker `CompletedLFunctionContext` (not
+   `BrauerComplementTransferContext`, with empty retained-prime helper) for `m = n = 0`
+   (`factor₁ = none`, `factor₂ = none`, `e = 1`) with `ε_F 2 ≠ 1`,
+   `(0 : WithTop ℤ) < meromorphicOrderAt Λ_F (1 / 2)`, and `continuedQuotient (1 / 2) = 1`.
+10. Synthetic meromorphic model for the weaker `CompletedLFunctionContext` (not
+    `BrauerComplementTransferContext`, with empty retained-prime helper) for `m = n = 2` (`e = 1`),
+    matching `D = F` field ID + signature metadata, `weight = 4`, `toyRMFactor ∈ comp.scope.factors`,
+    a synthetic fixed-field record on `GalH' = ZMod 2`, and a non-constant factor with `d 1 = -1 < 0`.
 -/
 
 public section
@@ -741,7 +749,7 @@ private lemma witnessJST_props :
     change ((0 * f 1 + 0 * f (Multiplicative.ofAdd (1 : ZMod 2))) / 2 : ℂ) = 0
     ring
 
-/-! ### Witness 6: Purely non-CM E² graded IsogenyGaloisDescentContext (j = 1, rank 3 -> 2) -/
+/-! ### Witness 6: Synthetic graded IsogenyGaloisDescentContext (j = 1, toy rank 3 -> 2 model on Fin 3 -> ℚ, not an algebraic variety) -/
 
 private def rankDropAct (g : Multiplicative (ZMod 2)) : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ) where
   toFun v := ![v 0, v 1, ((signCharZMod2 g : ℤ) : ℚ) * v 2]
@@ -1018,7 +1026,7 @@ private lemma witnessRankDrop_ranks :
     rfl
   exact ⟨rfl, hH0, hKun0, hRank3, hRank2⟩
 
-/-! ### Witness 7: Mixed-signature δ genuinely nontrivial on ker resP (Remark 4.2) -/
+/-! ### Witness 7: Synthetic PairRepresentationData with nontrivial δ on ker resP (motivated by Remark 4.2; ZMod 2 over Unit, no actual mixed-signature field) -/
 
 private def toyRMFactor : RealMultiplicationFactor where
   dim := 2
@@ -2069,7 +2077,7 @@ private lemma toyCompletedSignedBrauer_props :
   · simp only [toyCompletedSignedBrauer]
     exact toyLambdaF_two_ne_three
 
-/-! ### Main Non-Vacuity Stress Witness Theorem -/
+/-! ### Main Synthetic Non-Vacuity Stress Witness Theorem (Selected Records) -/
 
 theorem non_vacuity_stress_witnesses_proof :
     (∃ (M : MarkedRestrictionCrossing (Multiplicative (ZMod 2)) Unit (Multiplicative (ZMod 2)) 1),

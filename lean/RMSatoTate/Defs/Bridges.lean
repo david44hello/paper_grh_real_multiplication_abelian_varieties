@@ -25,27 +25,34 @@ public import RMSatoTate.Defs.Scope
 This module formalizes the arithmetic bridge structures connecting the geometric and
 representation-theoretic inputs of Sections 3 and 4 directly to the main theorem contexts:
 
-1. **Lemma 3.1 (`HodgeRMPlaneContext`):** Real-multiplication plane classification from a
-   2-dimensional `E`-plane `V = E^2` with geometric monodromy `ρ : Γ_geom →* M_2(E)` and
-   `c`-swapped Hodge decomposition `V_σ = V^{1,0}_σ ⊕ V^{0,1}_σ` at EVERY real embedding
-   `σ : E →+* ℝ` (without assuming simplicity or full endomorphism algebra equal to `E`).
-   Derives invertibility of every nonzero commutant element, commutativity, `1 ≤ dim_E D ≤ 2`,
-   scalar-extended centralizer triviality + absolute irreducibility when `dim_E D = 1`,
-   and a totally imaginary quadratic field `D = E[δ]` with one common Galois sign character
-   `ε : Γ_F →* ℤˣ` across ALL real embeddings when `dim_E D = 2`, directly constructing
-   `RMPlaneDichotomyInput`.
-2. **Lemma 3.2 (`TraceSquareZariskiContext`):** Regular trace-square `(tr g)^2` Zariski-density
-   eliminations in `SL_2(ℂ)` and `SL_2(ℂ) × SL_2(ℂ)` using explicit witnesses
-   `sl2TraceWitness t = !![t, -1; 1, 0]` and `(1, sl2TraceWitness 0)`. Rules out finite images
-   and projective diagonal links `{(g, ± u g u⁻¹)}` on ALL components (including `(I, -I)`).
-3. **Remark 4.2 & Theorem 4.1 (`PairingLineContext`, `BrauerLocalEulerEpsilonContext`):**
+1. **Lemma 3.1 (`HodgeRMPlaneContext`):** Abstract real-multiplication plane classification for a
+   group representation `ρ : Γ_geom →* M_2(E)` over a field `E` admitting at least one real
+   embedding (`Nonempty (E →+* ℝ)`), with conjugate linearly independent vectors `hodgeVec σ`,
+   `star (hodgeVec σ)`, commutant line preservation, and complete reducibility at every real
+   embedding `σ : E →+* ℝ` (geometric monodromy, Mumford–Tate, Hodge-structure, and number-field
+   interpretations are external). Derives invertibility of every nonzero commutant element,
+   commutativity, `1 ≤ dim_E D ≤ 2`, scalar-extended centralizer triviality + absolute
+   irreducibility when `dim_E D = 1`, and a quadratic extension `D = E[δ]` (`δ² = d₀` with
+   `σ d₀ < 0` at every real embedding `σ`) with one common sign character `ε : Γ_F →* ℤˣ` across
+   all real embeddings when `dim_E D = 2`; together with the additional theorem premises `hDimEq`
+   and `hConnectedReductiveSL2`, constructs `RMPlaneDichotomyInput`.
+2. **Lemma 3.2 (`TraceSquareZariskiContext`):** Regular trace-square `(tr g)^2` conjugation- and
+   separately conjugation-invariant polynomial-vanishing implications on `SL_2(ℂ)` and
+   `SL_2(ℂ) × SL_2(ℂ)` using explicit witnesses `sl2TraceWitness t = !![t, -1; 1, 0]` and
+   `(1, sl2TraceWitness 0)`. Excludes `.finiteGroup` via `hFiniteGroup` and separates distinct
+   indices `i ≠ j` in both matrix families, ruling out `IsProjectiveLinkSet` between distinct
+   indices on both `±` components.
+3. **Remark 4.2 & Theorem 4.1 (`PairRepresentationData`, `BrauerLocalEulerEpsilonContext`):**
    - Explicit symmetric alternating pairing tensor `symAltPair m` on `Sym^m(ℂ²) ⊗ Sym^m(ℂ²)`
-     transforming under `(R₁(g), δ(g) R₁(g))` by `(det R₁(g))^m δ(g)^m`, with Tate-twist
-     `(det R₁(g))^{-m}` cancelling `(det R₁(g))^m` identically and identifying the geometric
-     `Gal(P'/F)`-invariant subspace literally with `P.twistHomSubspace`.
+     transforming under `(R₁(γ), δ(q γ) R₁(γ))` by `(det R₁(γ))^m δ(q γ)^m`, with Tate-twist
+     `(det R₁(γ))^{-m}` cancelling `(det R₁(γ))^m` identically. Surjectivity `hqSurj` allows
+     identification of `PairingLineGeomInvSubspace P q R₁` with `P.twistHomSubspace`.
+     The explicit theorem argument `hDetNe` also follows from the homomorphism law for `R₁`.
    - Local Brauer coset-sum character identity from `brauer.hBrauerChar`, proving the exact
-     signed local Euler-factor product on `Re u > 1` (original and dual) and global product-1
-     cancellation `∏_v c_v = 1` of local epsilon-induction constants.
+     signed local and finite-set Euler-factor products on `Re u > 1` (original and dual), shifted
+     global matches given supplied convergence along `exhaust`, and the global epsilon equality
+     `∏_{v ∈ S_places} eps_target_loc v u = B.ε u` given supplied `hGlobalConstProd`,
+     `hLocalEpsInd`, and `hFactorEpsProd`.
 -/
 
 @[expose] public section
@@ -81,16 +88,16 @@ def rmMatExt {E : Type*} [Field E] (σ : E →+* ℝ) (M : Matrix (Fin 2) (Fin 2
     Matrix (Fin 2) (Fin 2) ℂ :=
   M.map (Complex.ofRealHom.comp σ)
 
-/-- Geometric Hodge real-multiplication plane context for Lemma 3.1 (works without assuming
-simplicity of the abelian variety or that the full geometric endomorphism algebra equals `E`):
-- `E` is a field admitting at least one real embedding (`Nonempty (E →+* ℝ)`), with Hodge
-  decompositions quantified over ALL real embeddings `σ : E →+* ℝ`.
-- `ρ : Γ_geom →* M_2(E)` is the `E`-linear geometric monodromy / Mumford–Tate action on the
-  2-dimensional `E`-plane `V = E^2`, reductive at every real embedding `σ`.
-- At every real embedding `σ : E →+* ℝ`, `hodgeVec σ` spans `V^{1,0}_σ` and its complex
-  conjugate `star (hodgeVec σ)` spans `V^{0,1}_σ` with `V_σ = V^{1,0}_σ ⊕ V^{0,1}_σ`, and
-  every element of the `E`-centralizer `D = rmCommSubalgebra ρ` preserves `V^{1,0}_σ`.
-- `Γ_F` acts on `D = rmCommSubalgebra ρ` by `E`-algebra automorphisms (fixing `E`). -/
+/-- Abstract real-multiplication plane context for Lemma 3.1 (geometric monodromy, Mumford–Tate
+group, and Hodge-structure realizations are external interpretations):
+- `E` is a field admitting at least one real embedding (`Nonempty (E →+* ℝ)`).
+- `ρ : Γ_geom →* M_2(E)` is an abstract group representation on `E^2` (no density or
+  infinite-image law is required by this record), completely reducible after scalar extension
+  along every real embedding `σ : E →+* ℝ` (`hReductive`).
+- At every real embedding `σ : E →+* ℝ`, `hodgeVec σ` and `star (hodgeVec σ)` are linearly
+  independent over `ℂ` (`hHodgeSplit`), and every element of the `E`-centralizer
+  `D = rmCommSubalgebra ρ` preserves the line `ℂ · hodgeVec σ` (`hCommPreservesHodge`).
+- `Γ_F` acts on `D = rmCommSubalgebra ρ` by `E`-algebra automorphisms (`galAct`). -/
 structure HodgeRMPlaneContext where
   E : Type
   [instFieldE : Field E]
@@ -126,8 +133,10 @@ noncomputable def HodgeRMPlaneContext.hodgeEig (H : HodgeRMPlaneContext)
     (σ : H.E →+* ℝ) (x : rmCommSubalgebra H.ρ) : ℂ :=
   Classical.choose (H.hCommPreservesHodge σ x.1 x.2)
 
-/-- Totally imaginary quadratic CM centralizer `D = E[δ]` with one common Galois sign
-character `ε : Γ_F →* ℤˣ` acting uniformly at ALL real embeddings `σ : E →+* ℝ`. -/
+/-- Quadratic centralizer `D = E[δ]` with `δ² = d₀` (`σ d₀ < 0` at every real embedding `σ`)
+and one common sign character `ε : Γ_F →* ℤˣ` acting uniformly at ALL real embeddings
+`σ : E →+* ℝ` (specializes to a totally imaginary quadratic CM field when `E` is a totally real
+number field; that number-field specialization is external). -/
 def HodgeRMPlaneContext.IsTotallyImagCMWithCommonSign (H : HodgeRMPlaneContext) : Prop :=
   ∃ (δ : rmCommSubalgebra H.ρ) (d₀ : H.E) (ε : H.Γ_F →* ℤˣ),
     (∀ σ : H.E →+* ℝ, σ d₀ < 0) ∧
@@ -155,14 +164,16 @@ noncomputable def evalMatPair (p : MvPolynomial (Fin 2 × Fin 2 ⊕ Fin 2 × Fin
     (A₁ A₂ : Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
   MvPolynomial.eval (Sum.elim (fun ij => A₁ ij.1 ij.2) (fun ij => A₂ ij.1 ij.2)) p
 
-/-- A set of `2 × 2` complex matrices is Zariski-dense in `SL_2(ℂ)` if every polynomial in matrix
-entries vanishing on the set vanishes on all of `SL_2(ℂ)`. -/
+/-- Predicate asserting that every 4-variable polynomial in matrix entries vanishing on `R`
+vanishes on all of `SL_2(ℂ)` (the ambient Zariski closure of `R` contains `SL_2(ℂ)`; `R` is not
+required to lie inside `SL_2(ℂ)`). -/
 def IsZariskiDenseInSL2 (R : Set (Matrix (Fin 2) (Fin 2) ℂ)) : Prop :=
   ∀ p : MvPolynomial (Fin 2 × Fin 2) ℂ,
     (∀ g ∈ R, evalMat p g = 0) → ∀ A : Matrix (Fin 2) (Fin 2) ℂ, A.det = 1 → evalMat p A = 0
 
-/-- A set of pairs of `2 × 2` complex matrices is Zariski-dense in `SL_2(ℂ) × SL_2(ℂ)` if every
-polynomial in paired matrix entries vanishing on the set vanishes on all of `SL_2(ℂ) × SL_2(ℂ)`. -/
+/-- Predicate asserting that every 8-variable polynomial in paired matrix entries vanishing on
+`R₂` vanishes on all of `SL_2(ℂ) × SL_2(ℂ)` (the ambient Zariski closure of `R₂` contains
+`SL_2(ℂ) × SL_2(ℂ)`; neither coordinate of `R₂` is required to lie in `SL_2(ℂ)`). -/
 def IsZariskiDenseInSL2Prod (R₂ : Set (Matrix (Fin 2) (Fin 2) ℂ × Matrix (Fin 2) (Fin 2) ℂ)) :
     Prop :=
   ∀ p : MvPolynomial (Fin 2 × Fin 2 ⊕ Fin 2 × Fin 2) ℂ,
@@ -175,18 +186,23 @@ def IsProjectiveLinkSet (R₂ : Set (Matrix (Fin 2) (Fin 2) ℂ × Matrix (Fin 2
   ∃ u uInv : Matrix (Fin 2) (Fin 2) ℂ, u * uInv = 1 ∧
     ∀ g ∈ R₂, ∃ ε : ℤˣ, g.2 = ((ε : ℤ) : ℂ) • (u * g.1 * uInv)
 
-/-- Regular conjugation-invariant trace-square Zariski-density context for Lemma 3.2:
-- `Sample` is the common set of unramified places carrying BOTH algebraic Frobenius returns
-  `algRet i s` and measured returns `measRet i s ∈ measGroup i`, linked by the common
-  squared-trace identity `hMeasAlgTraceSq : (tr (measRet i s))^2 = (tr (algRet i s))^2`.
-- Density is assumed ONLY for conjugation-invariant regular polynomials (so even choosing a
-  single diagonal or triangular representative per conjugacy class suffices!).
-- From finite measured image `(measGroup i).Finite`, derives `cls i ≠ .finiteGroup`
+/-- Regular conjugation-invariant trace-square polynomial-vanishing context for Lemma 3.2:
+- `Sample` is a supplied index type carrying two matrix families `algRet i s` and
+  `measRet i s ∈ measGroup i`, linked for each same index `i` by the squared-trace identity
+  `hMeasAlgTraceSq : (tr (measRet i s))^2 = (tr (algRet i s))^2` (no place map, ramification
+  predicate, Frobenius construction, group structure on `measGroup i`, or `det = 1` membership law
+  is enforced by this record; unramified-place Frobenius returns are external).
+- Polynomial vanishing is assumed ONLY for conjugation-invariant regular polynomials (so even
+  choosing a single diagonal or triangular representative per conjugacy class suffices).
+- By contradiction from the conditional `hFiniteGroup : cls i = .finiteGroup → (measGroup i).Finite`,
+  the shared squared-trace equality `hMeasAlgTraceSq`, and conjugation-invariant polynomial
+  implication `hTraceSqDenseSL2`, derives `cls i ≠ .finiteGroup`
   (discharging `MonodromyImageAndTorusContext.hInfinite`).
-- From pairwise bi-conjugation-invariant density in `SL_2(ℂ) × SL_2(ℂ)`, exhibits a common
-  sample `s : Sample` where BOTH `(tr (algRet i s))^2 ≠ (tr (algRet j s))^2` AND
-  `(tr (measRet i s))^2 ≠ (tr (measRet j s))^2` (ruling out any measured or algebraic
-  projective link across all `±` components, discharging `ConnectedKernelContext.hPairwiseDistinct`). -/
+- From pairwise bi-conjugation-invariant polynomial implication `hTraceSqDenseSL2Prod`, for
+  `i ≠ j` exhibits a common index `s : Sample` separating `i` from `j` within each system — BOTH
+  `(tr (algRet i s))^2 ≠ (tr (algRet j s))^2` AND `(tr (measRet i s))^2 ≠ (tr (measRet j s))^2`
+  (while for each fixed index `i`, `(tr (measRet i s))^2 = (tr (algRet i s))^2` by `hMeasAlgTraceSq`)
+  — ruling out any measured projective link across all `±` components. -/
 structure TraceSquareZariskiContext where
   r : ℕ
   Sample : Type
@@ -198,14 +214,15 @@ structure TraceSquareZariskiContext where
   hMeasAlgTraceSq : ∀ (i : Fin r) (s : Sample),
     (Matrix.trace (measRet i s)) ^ 2 = (Matrix.trace (algRet i s)) ^ 2
   hFiniteGroup : ∀ i : Fin r, cls i = .finiteGroup → (measGroup i).Finite
-  /-- Zariski density of `algRet i` for conjugation-invariant regular functions on `SL_2(ℂ)`. -/
+  /-- Polynomial-vanishing implication from `algRet i` to `SL_2(ℂ)` for conjugation-invariant
+  regular functions (`det = 1` membership of `algRet i s` is not enforced by this record). -/
   hTraceSqDenseSL2 : ∀ (i : Fin r) (p : MvPolynomial (Fin 2 × Fin 2) ℂ),
     (∀ (A u uInv : Matrix (Fin 2) (Fin 2) ℂ), u * uInv = 1 →
       evalMat p (u * A * uInv) = evalMat p A) →
     (∀ s : Sample, evalMat p (algRet i s) = 0) →
     ∀ A : Matrix (Fin 2) (Fin 2) ℂ, A.det = 1 → evalMat p A = 0
-  /-- Zariski density of `(algRet i, algRet j)` for bi-conjugation-invariant regular functions
-  on `SL_2(ℂ) × SL_2(ℂ)`. -/
+  /-- Polynomial-vanishing implication from `(algRet i, algRet j)` to `SL_2(ℂ) × SL_2(ℂ)` for
+  bi-conjugation-invariant regular functions (`det = 1` membership is not enforced). -/
   hTraceSqDenseSL2Prod : ∀ (i j : Fin r) (_hij : i ≠ j)
     (p : MvPolynomial (Fin 2 × Fin 2 ⊕ Fin 2 × Fin 2) ℂ),
     (∀ (A₁ A₂ u₁ u₁Inv u₂ u₂Inv : Matrix (Fin 2) (Fin 2) ℂ),
@@ -242,10 +259,11 @@ noncomputable def tateTwistedPairAct (m : ℕ) (A : Matrix (Fin 2) (Fin 2) ℂ) 
     (Fin m → Fin 2) → (Fin m → Fin 2) → ℂ :=
   ((A.det)⁻¹ ^ m) • tensorPairAct m A (c • A) T
 
-/-- Geometric `Γ`-invariant subspace of `(ℂ · symAltPair m) ⊗ P.V_tau` for an arbitrary
-(possibly infinite!) group `Γ` surjecting via `q : Γ →* P.GalP'` onto the finite twist group
-`P.GalP'`, with `R₁ : Γ →* M_2(ℂ)` (whose image may be infinite, e.g. non-CM `GL_2`) and
-quadratic twist `R₂ γ = δ(q γ) • R₁ γ`. -/
+/-- `Γ`-invariant subspace of `P.V_tau` under the pairing-line scalar twist
+`(tateTwistedPairAct ... / m!) • P.τ (q γ)` for an arbitrary group `Γ`, any group homomorphism
+`q : Γ →* P.GalP'` and `R₁ : Γ →* M_2(ℂ)`. The bridge theorem additionally requires
+surjectivity of `q`. It takes `hDetNe` explicitly, although `R₁ γ * R₁ (γ⁻¹) = 1` already
+implies that the two determinants multiply to one. -/
 noncomputable def PairingLineGeomInvSubspace (P : PairRepresentationData)
     {Γ : Type*} [Group Γ] (q : Γ →* P.GalP')
     (R₁ : Γ →* Matrix (Fin 2) (Fin 2) ℂ) : Submodule ℂ P.V_tau where
@@ -319,12 +337,14 @@ structure BrauerLocalEulerEpsilonContext {R : PairRepresentationData}
       (a_v_dual v (m + 1) * LinearMap.trace ℂ R.V_tau (R.τ_P (B.resH' ((g_v v)⁻¹ ^ (m + 1))))) *
         q_pow v (m + 1) u)
       (targetLogDual v u)
-  /-- Convergence of finite unramified partial products along an exhaustion `exhaust : ℕ →
-  Finset UnramPlace` to the nonzero unramified factors of `B.factor`, `B.factorDual`, and to
-  the incomplete target L-functions `L_incomplete_shifted` / `L_incomplete_dual_shifted` on
-  `Re u > 1`, plus bad-place/archimedean factor units `badArchFactor` / `badArchFactorDual`,
-  deriving BOTH `hLocalEulerMatch` and `hLocalEulerMatchDual` (`B.Λ = q_loc * L_incomplete`
-  and `B.Λ_dual = q_loc_dual * L_incomplete_dual`) directly! -/
+  /-- Supplied sequence of finite sets `exhaust : ℕ → Finset UnramPlace` (no cofinality or
+  coverage law is enforced by this record) with supplied convergence on `Re u > 1` of partial
+  products to nonzero `unramProd` / `unramProdDual` and to `L_incomplete_shifted` /
+  `L_incomplete_dual_shifted`, plus splitting factors `badArchFactor` / `badArchFactorDual`
+  (no holomorphic-unit law on `Re u > 0` is required in this record). From these supplied
+  limits, the bridge proves `B.Λ = q_loc * L_incomplete_shifted` and
+  `B.Λ_dual = q_loc_dual * L_incomplete_dual_shifted` on `Re u > 1` (identifying these functions
+  with `BrauerComplementTransferContext` inputs is external). -/
   exhaust : ℕ → Finset UnramPlace
   unramProd : Fin B.numFactors → ℂ → ℂ
   badArchFactor : Fin B.numFactors → ℂ → ℂ
@@ -361,13 +381,17 @@ structure BrauerLocalEulerEpsilonContext {R : PairRepresentationData}
   hFactorEpsProd : ∀ b : Fin B.numFactors, ∀ u : ℂ,
     B.factorEps b u = ∏ v ∈ S_places, eps_factor_loc b v u
 
-/-- Bad-place and archimedean Brauer ratio `q_loc u = ∏_b (badArchFactor b u)^{d_b}`. -/
+/-- Signed product `q_loc u = ∏_b (badArchFactor b u)^{d_b}` (no holomorphic-unit law on
+`Re u > 0` is enforced here; bad-place/archimedean interpretation and identification with
+`BrauerComplementTransferContext.q_loc` are external). -/
 noncomputable def BrauerLocalEulerEpsilonContext.q_loc {R : PairRepresentationData}
     {A : SimultaneousAutomorphyContext} {B : BrauerProductData R A}
     (L : BrauerLocalEulerEpsilonContext B) (u : ℂ) : ℂ :=
   ∏ b : Fin B.numFactors, (L.badArchFactor b u) ^ (B.d b)
 
-/-- Dual bad-place and archimedean Brauer ratio `q_loc_dual u = ∏_b (badArchFactorDual b u)^{d_b}`. -/
+/-- Dual signed product `q_loc_dual u = ∏_b (badArchFactorDual b u)^{d_b}` (no holomorphic-unit
+law on `Re u > 0` is enforced here; bad-place/archimedean interpretation and identification with
+`BrauerComplementTransferContext.q_loc_dual` are external). -/
 noncomputable def BrauerLocalEulerEpsilonContext.q_loc_dual {R : PairRepresentationData}
     {A : SimultaneousAutomorphyContext} {B : BrauerProductData R A}
     (L : BrauerLocalEulerEpsilonContext B) (u : ℂ) : ℂ :=

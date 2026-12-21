@@ -2,6 +2,7 @@
 module
 
 public import RMSatoTate
+public import RegistrySolution
 
 #check @RMSatoTate.Paper.proposition_2_1_block_crossing
 #check @RMSatoTate.Paper.proposition_2_1_unit_quaternion
@@ -112,3 +113,10 @@ public import RMSatoTate
 #print axioms RMSatoTate.Paper.theorem_4_1_pairing_line_and_brauer_local_bridge
 #print axioms RMSatoTate.Paper.theorem_3_5_twisted_form_and_pushforward_bridge
 #print axioms RMSatoTate.Paper.theorem_3_6_kunneth_invariant_span_bridge
+#print axioms RMSatoTateRegistry.theorem_2_2_prime_estimates
+#print axioms RMSatoTateRegistry.corollary_2_3_field_estimates
+#print axioms RMSatoTateRegistry.theorem_3_4_pure_tensor_comparison
+#print axioms RMSatoTateRegistry.theorem_3_5_all_rep_sato_tate_application
+#print axioms RMSatoTateRegistry.theorem_3_6_strong_tate
+#print axioms RMSatoTateRegistry.theorem_4_1_brauer_complement_transfer_application
+#print axioms RMSatoTateRegistry.theorem_3_4_global_clifford_representation_application

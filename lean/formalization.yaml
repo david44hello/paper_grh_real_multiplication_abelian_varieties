@@ -1,0 +1,489 @@
+version: "v0.4"
+project:
+  name: "Six core conditional deductions (seven declarations) for abelian varieties with real multiplication"
+  description: >-
+    Lean 4.35.0 formalization comparing seven declarations covering all six
+    core conditional outcomes (Theorem 2.2, Corollary 2.3, Theorem 3.4
+    comparison and global unitary H_D-representation, Theorem 3.5, Theorem 3.6,
+    and the common-field completion Theorem 4.1) of Dave Goel, Generalized
+    Riemann Hypothesis Proven for Abelian Varieties with Real Multiplication
+    over Totally Real and CM Fields (Zenodo Concept DOI
+    10.5281/zenodo.25459804; public v2 edition 10.5281/zenodo.25468064),
+    building on the 54-declaration companion proof library at public commit
+    886a1c3c8cd3868c784b0de08c9ab0868e82b2c5. Every compared declaration in
+    RMSatoTateRegistry (lean/RegistryChallenge.lean, 996 physical lines,
+    70,044 bytes, pure Mathlib transitive imports, seven intentional
+    comparison placeholders) is proved in lean/RegistrySolution.lean
+    (importing RMSatoTate.Paper.Statements privately) using only Lean's three
+    standard axioms (propext, Classical.choice, Quot.sound) with zero custom
+    axioms. Concretely, given explicit typed context structures, Lean proves:
+    (1) Theorem 2.2 (theorem_2_2_prime_estimates): one-sided real Fejer ramp
+    bound O(X log(2 + |alpha|)), weighted prime-power bound O(sqrt(x) log^2(2x)),
+    unweighted prime bound O(sqrt(x) log(2x)), and locally uniform convergence
+    and holomorphy of the logarithmic Euler series on Re s > 1/2;
+    (2) Corollary 2.3 (corollary_2_3_field_estimates): orbit-reindexed
+    finite-extension bounds over arbitrary D/F, holomorphy/nonvanishing of
+    the exponentiated deleted log-Euler limit after any finite deletion S',
+    and general finite-dimensional unitary W orthogonal-complement splitting,
+    fixed-freeness, pointwise trace subtraction tr(W_perp g) = tr(W g) - dim W^{HD},
+    and normalized weighted power-trace subtraction identity linked to F.bD;
+    (3) Theorem 3.4 comparison (theorem_3_4_pure_tensor_comparison): complete
+    reducibility, Clifford orbit trace equality for every positive power,
+    invariant-rank match, holomorphic unit normalizedUnit, and meromorphic
+    continuation continuedL agreeing with the shifted incomplete L-function on
+    Re u > 1 and unique as meromorphic germs on Re u > 1/2;
+    (4) Theorem 3.4 global unitary action
+    (theorem_3_4_global_clifford_representation_application): constructs a
+    single global unitary representation P_H of H_D matching traces at all
+    positive return powers, coset-conjugation invariance, fixed-subspace rank, and orthogonal
+    complement traces bD v j (equality of H with complementField.induced.H,
+    membership of h_p in supp, and continuity are external);
+    (5) Theorem 3.5 (theorem_3_5_all_rep_sato_tate_application): quantitative
+    O(sqrt(x) log(2x)) character discrepancy for every finite-dimensional
+    continuous unitary representation, conditional Haar equidistribution for
+    every continuous class function when C is nonempty, and pushforward along
+    any continuous surjective compact-group homomorphism (geometric
+    identification of forms is external);
+    (6) Theorem 3.6 (theorem_3_6_strong_tate): at u = 1, minus the meromorphic
+    order of continuedL equals the fixed rank and equals the rational cycle
+    rank, given codimension equality hMatchJ and fixed-rank equality hMatchDim
+    (geometric identification with algebraic cycle classes is external);
+    (7) Theorem 4.1 (theorem_4_1_brauer_complement_transfer_application):
+    recording metadata for the original totally real or CM base field F,
+    pairwise symmetric powers (m, n) with geomEndEqRealField on positive
+    exponents, and finite Galois Artin twists through totally real or CM P/F,
+    derives that H' contains P and B^nor, is CM and Galois over Q, that both
+    auxiliary primes are unramified in H', and that both split in B^nor, and
+    propagates hasCuspidalRealization along the supplied finite sequence
+    from H' to each eligible K. Nested fields and cyclic extensions are
+    external interpretations. The proof internally assembles the local ratios q = q_loc * (R_S / Gamma_F)^e
+    and q_dual = q_loc_dual * (R_S / Gamma_F)^e from the supplied holomorphic
+    units R_S, Gamma_F, q_loc, and q_loc_dual (their omitted-place, bad-place,
+    and archimedean interpretations are external), extends the equality of the
+    supplied holomorphic real-ramp Laplace transform laplaceHol with -Re(B'/B)
+    from z > 1/2 to all z > 0 via Schwarz reflection (Lean does not construct
+    laplaceHol itself), and excludes poles on the critical line as proof steps
+    leading to the compared conclusions: termwise Fejer-Laplace identity, Brauer degree
+    identity, global meromorphy and functional equation, entire continued
+    invariant quotient nonzero off Re u = 1/2, punctured-neighborhood
+    factorization, exact meromorphic orders -e at 0 and 1 (punctured-germ
+    order, distinct from raw pointwise product values), no other poles, and
+    every positive-order zero lying on Re u = 1/2 (Re s = (w + 1)/2).
+    Joint arithmetic applicability boundary: Lean proves these seven
+    conditional deductions but does not construct an arithmetic abelian
+    variety or a simultaneous Lean inhabitant of the seven context records
+    (existing NonVacuity.lean witnesses are separate synthetic/empty-prime
+    consistency checks). Externally, the cited sources (Goel 2612.02879v1 Thm.
+    A(1) and App. B eq. (B.3), Chen 2612.04779v1 sections 3-4 and 10-14, Goel
+    10.5281/zenodo.25453395 sections 2-3, Goel 2612.02881v1 App. B, Cogdell
+    Thm. 4.1 and Lec. 6, Tate 1979, Bisatt 2019, Sabitova 2007, and OpenAI ERH
+    Thm. 1.1 at Q) overlap on an explicit infinite elliptic subfamily
+    E_t : y^2 = x(x - 1)(x - t) (t = 48 + 63k, k >= 0) over F = D = Q with
+    P = Q(i), tau = 1 + chi + chi = 2 Ind_1^{C_2} 1 - 1, equal positive powers
+    m = n = r >= 1 of the same curve (e = e_dual = 1), and separately E_t x E_t
+    in codimension 1 (where the two coordinate divisors and the diagonal span
+    the three-dimensional fixed space and the Sym^2 complement has no fixed
+    vectors); this external subfamily does not extend by itself to
+    higher-dimensional real-multiplication families or establish a Lean
+    construction of the arithmetic inputs.
+  authors:
+    - "Dave Goel"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Dave Goel"
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.AG"
+  msc2020:
+    - "11G10"
+    - "11F80"
+    - "11M26"
+    - "14C25"
+sources:
+  - title: "Generalized Riemann Hypothesis Proven for Abelian Varieties with Real Multiplication over Totally Real and CM Fields"
+    authors:
+      - "Dave Goel"
+    id: "10.5281/zenodo.25459804"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25459804"
+    relationship: "formalizes"
+    note: >-
+      Concept DOI 10.5281/zenodo.25459804; public v2 edition
+      10.5281/zenodo.25468064 (Hexagon 2612.05217; v1 edition
+      10.5281/zenodo.25459805). This entry compares seven declarations covering
+      all six core conditional outcomes: Theorem 2.2 (v2 lines 388-409),
+      Corollary 2.3 (lines 566-581), Theorem 3.4 (lines 871-903, both the
+      comparison and the existential global unitary H_D-representation
+      construction), Theorem 3.5 (lines 962-978), Theorem 3.6 (lines 1006-1018),
+      and Theorem 4.1 (lines 1076-1121, common-field completion over F).
+  - title: "Joint Sato--Tate for elliptic curves over arbitrary number fields"
+    authors:
+      - "W. Chen"
+    id: "https://hexagonmath.org/2612.04779v1"
+    type: "paper"
+    location: "https://hexagonmath.org/2612.04779v1"
+    relationship: "other"
+    note: >-
+      Cited external input supplying restriction-family prime exclusions,
+      common compact group SU(2) x C_2, conjugacy-class local evaluation
+      (Prop. 4.1, Thm. 10.1), aggregated profile/slot costs, Fourier
+      extraction, Chebyshev higher-power bounds, partial summation, orbit
+      reindexing, and codimension-1 cycle interpretation (sections 12-14) for
+      PrimeEstimateContext, FieldPrimeContext, PureTensorComparisonContext,
+      AllRepJointSatoTateContext, and IsogenyGaloisDescentContext in the
+      external elliptic subfamily specialization.
+  - title: "The generalized Riemann hypothesis for weight two newforms, their symmetric powers and Rankin--Selberg convolutions"
+    authors:
+      - "W. Chen"
+    id: "https://hexagonmath.org/2612.04936v1"
+    type: "paper"
+    location: "https://hexagonmath.org/2612.04936v1"
+    relationship: "other"
+    note: >-
+      Cited external input (Def. 4.1, Lemma 3.2, sections 4.2-4.4, Appendices
+      A-F) used in the paper's general real-multiplication construction of the
+      local evaluation law and affine cost inputs to PrimeEstimateContext.
+  - title: "One universal tower makes elliptic curves and all symmetric powers permanently automorphic"
+    authors:
+      - "Dave Goel"
+    id: "https://hexagonmath.org/pdf/2612.02879v1"
+    type: "paper"
+    location: "https://hexagonmath.org/pdf/2612.02879v1"
+    relationship: "other"
+    note: >-
+      Cited external input (Theorem C, Lemmas 2.1 and 2.2(2), Appendices A.2
+      and D.2 for general RM systems; Theorem A(1), section 4.1, Lemma 3.2,
+      and Appendix B eq. (B.3) for the explicit Legendre family t = 48 + 63k
+      giving B = Q and strong cuspidal realizations over Q and Q(i)) supplying
+      hTopAutomorphy and hCyclicStep in CommonCMFieldConstruction.
+  - title: "Joint Sato--Tate law proved for elliptic curve pairs in every CM Frobenius class"
+    authors:
+      - "Dave Goel"
+    id: "https://hexagonmath.org/pdf/2612.02881v1"
+    type: "paper"
+    location: "https://hexagonmath.org/pdf/2612.02881v1"
+    relationship: "other"
+    note: >-
+      Cited external input (Prop. 4.1, Appendix B) supplying integral Brauer
+      character induction, local Euler induction at unramified and ramified
+      places, and global epsilon-constant cancellation behind BrauerProductData
+      and hLocalEulerMatch/hLocalEulerMatchDual in BrauerComplementTransferContext.
+  - title: "Grand Riemann hypothesis proven for elliptic curves over totally real and CM fields"
+    authors:
+      - "Dave Goel"
+    id: "10.5281/zenodo.25453395"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25453395"
+    relationship: "other"
+    note: >-
+      Cited external input (sections 2-3, Lemma 2.3, Prop. 2.4 eqs. (2.8)-(2.9))
+      justifying fourth-degree Fejer ramp growth, holomorphic continuation of
+      the real-ramp Laplace transform on Re z > 0 matching -Re(B'/B) on z > 1/2
+      (hFejerInt, laplaceHol, hLaplaceHolDiff, hLaplaceHolReal,
+      hFejerLaplaceRight), and bad-place/archimedean local units (q_loc,
+      q_loc_dual) in BrauerComplementTransferContext.
+  - title: "The extended Riemann hypothesis for Dedekind zeta functions"
+    authors:
+      - "OpenAI"
+    id: "https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf"
+    type: "paper"
+    location: "https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf"
+    relationship: "other"
+    note: >-
+      Cited external preprint hypothesis (Theorem 1.1; specialized to K = Q in
+      the external elliptic subfamily) supplying hZetaOpenStripGRH for Lambda_F
+      on 0 < Re u < 1 in BrauerComplementTransferContext.
+  - title: "The Riemann hypothesis for elliptic curves over Q and their symmetric powers"
+    authors:
+      - "OpenAI"
+    id: "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf"
+    type: "paper"
+    location: "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf"
+    relationship: "other"
+    note: >-
+      Cited external input (Def. 6.25, Lemma 6.55(1), Prop. 9.46, Lemma 11.13
+      (11.8)) supplying slot-cost bounds and the scalar rectangle estimate
+      behind hAreaIneq, hScalarRect, and hProfilePlusSlotsCost in
+      PrimeEstimateContext.
+  - title: "The Mumford--Tate conjecture for abelian varieties"
+    authors:
+      - "OpenAI"
+    id: "https://github.com/openai/math/tree/main/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026"
+    type: "paper"
+    location: "https://github.com/openai/math/tree/main/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026"
+    relationship: "other"
+    note: >-
+      Cited external input (Theorem 1.1) used in the paper's general RM
+      identification of potential Tate classes with rational Hodge classes
+      underlying IsogenyGaloisDescentContext and hMatchDim in Theorem 3.6.
+  - title: "The rational Hodge conjecture for CM abelian varieties"
+    authors:
+      - "OpenAI"
+    id: "https://github.com/openai/math/tree/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026"
+    type: "paper"
+    location: "https://github.com/openai/math/tree/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026"
+    relationship: "other"
+    note: >-
+      Cited external input (Theorem 1.1) supplying algebraicity of CM rational
+      Hodge classes (hCMAlg) in IsogenyGaloisDescentContext for general RM
+      families with CM factors in Theorem 3.6.
+  - title: "L-functions and converse theorems for GL_n"
+    authors:
+      - "James W. Cogdell"
+    id: "https://people.math.osu.edu/cogdell.1/pcmi-www.pdf"
+    type: "paper"
+    location: "https://people.math.osu.edu/cogdell.1/pcmi-www.pdf"
+    relationship: "other"
+    note: >-
+      Cited external input (Lecture 3 section 3.2 p. 37, Theorem 4.1 p. 42,
+      Lecture 6 p. 66) supplying meromorphic continuation, functional
+      equations, and local compatibility of completed cuspidal
+      Rankin--Selberg L-functions (hFactorMero, hFactorDualMero,
+      hFactorEpsUnit, hFactorFuncEq) in BrauerProductData.
+  - title: "Number theoretic background"
+    authors:
+      - "John Tate"
+    type: "paper"
+    location: "https://doi.org/10.1090/pspum/033.2/546607"
+    id: "10.1090/pspum/033.2/546607"
+    relationship: "other"
+    note: >-
+      In Automorphic Forms, Representations and L-Functions, Proc. Sympos.
+      Pure Math. 33, Part 2 (1979), pp. 3-26 (sections 3.1, 3.4-3.5, (4.1.6));
+      cited external input supplying archimedean gamma factors, Hecke
+      functional equations, and Weil/local epsilon-factor induction behind
+      BrauerProductData and q_loc/q_loc_dual.
+  - title: "Explicit root numbers of abelian varieties"
+    authors:
+      - "Matthew Bisatt"
+    id: "10.1090/tran/7724"
+    type: "paper"
+    location: "https://doi.org/10.1090/tran/7724"
+    relationship: "other"
+    note: >-
+      Trans. Amer. Math. Soc. 372 (2019), pp. 7889-7920 (Fact 2.6 and Remark
+      2.8); cited external input supplying local tempered Weil--Deligne
+      decomposition at bad places behind hq_loc_unit and hq_loc_dual_unit.
+  - title: "Root numbers of abelian varieties"
+    authors:
+      - "Maria Sabitova"
+    id: "10.1090/S0002-9947-07-04046-X"
+    type: "paper"
+    location: "https://doi.org/10.1090/S0002-9947-07-04046-X"
+    relationship: "other"
+    note: >-
+      Trans. Amer. Math. Soc. 359 (2007), pp. 4259-4284 (sections 1.1, 1.3,
+      Prop. 1.10); corroborating cited external input on local Weil--Deligne
+      parameters of abelian varieties behind temperedness of local factors.
+related_formalizations:
+  - id: "https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/commit/886a1c3c8cd3868c784b0de08c9ab0868e82b2c5"
+    relationship: "builds-on"
+    note: >-
+      Reuses the complete 54-declaration RMSatoTate proof library from public
+      v2 commit 886a1c3c8cd3868c784b0de08c9ab0868e82b2c5 (Zenodo v2 edition
+      10.5281/zenodo.25468064), with inherited comments reconciled to exact
+      Lean types. This package adds a Palomar Challenge/Solution pair
+      consisting of a self-contained pure-Mathlib Challenge
+      (RegistryChallenge.lean at 996 lines) and a matching Solution
+      (RegistrySolution.lean, whose public imports match the Challenge's
+      targeted Mathlib modules and which imports RMSatoTate.Paper.Statements
+      privately)
+      comparing seven declarations covering all six core outcomes together
+      (2.2, 2.3, 3.4 comparison and global unitary action, 3.5, 3.6, and
+      stronger common-field 4.1) and embeds explicit documentation of the
+      common externally supported arithmetic subfamily and remaining open gaps.
+status:
+  scope: >-
+    Seven declarations covering all six core conditional deductions are
+    compared in lean/comparator.json:
+    RMSatoTateRegistry.theorem_2_2_prime_estimates,
+    RMSatoTateRegistry.corollary_2_3_field_estimates,
+    RMSatoTateRegistry.theorem_3_4_pure_tensor_comparison,
+    RMSatoTateRegistry.theorem_3_4_global_clifford_representation_application,
+    RMSatoTateRegistry.theorem_3_5_all_rep_sato_tate_application,
+    RMSatoTateRegistry.theorem_3_6_strong_tate, and
+    RMSatoTateRegistry.theorem_4_1_brauer_complement_transfer_application.
+    RegistryChallenge.lean (996 lines, 70,044 bytes, raw Verso HTML 4,225,622 bytes)
+    imports only targeted Mathlib modules and contains seven intentional comparison placeholders
+    (one per compared theorem); its >300-line / >32 KiB readability warning is
+    reviewed and retained to keep all six core outcomes together.
+    RegistrySolution.lean imports RMSatoTate.Paper.Statements privately and
+    proves all seven targets with zero open proofs and zero custom axioms.
+    Supporting companion theorems (Proposition 2.1, Lemmas 3.1-3.3, Remark
+    4.2, Lemma 4.3, arithmetic bridges, and synthetic consistency witnesses)
+    remain in the companion RMSatoTate library and are not compared by
+    comparator.json. Constructing actual arithmetic abelian varieties,
+    verifying cited external theorems (including open-strip Dedekind zeta
+    ERH), and identifying geometric forms/cycles remain outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Anthropic Claude"
+        - "OpenAI Codex"
+        - "Google Gemini"
+      framework: "n/a"
+      tool_setup: >-
+        Under the author's direction, the underlying 54-declaration companion
+        library was developed using Google Gemini, OpenAI Codex, and Anthropic
+        Claude, and this standalone seven-target Palomar wrapper was authored
+        and packaged using Google Gemini. Separate OpenAI Codex sessions
+        independently verified the build, axiom audit, kernel replay, Verso
+        rendering, and comparator checks, and independently reviewed the
+        mathematical statements, scope boundaries, and external arithmetic
+        family evidence. No human review is claimed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local workstation"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Authored and packaged under the author's direction using Google Gemini on
+    top of the public v2 companion library, with separate OpenAI Codex sessions
+    performing independent technical verification and independent mathematical
+    and applicability review.
+fidelity:
+  divergences: >-
+    All seven compared declarations are conditional deductions on typed context
+    structures rather than unconditional theorems constructed from Mathlib
+    schemes or abelian varieties. In particular: (1) Lean does not construct
+    an arithmetic family simultaneously inhabiting the seven context structures
+    (existing NonVacuity.lean witnesses are separate synthetic/empty-prime
+    consistency checks); (2) theorem_3_4_global_clifford_representation_application
+    constructs the global unitary H_D-representation P_H given
+    GlobalCliffordRepContext H, without forcing H = C.complementField.induced.H,
+    membership of h_p in supp, or continuity of P_H (those identifications are
+    external); (3) theorem_3_5 proves compact-group pushforward while geometric
+    identification of forms is external; (4) theorem_3_6 defines
+    rationalCycleSubspace by intersection and takes hMatchDim as a premise
+    while geometric identification with algebraic cycle classes is external;
+    (5) theorem_4_1 records metadata for pairwise symmetric powers over the
+    original totally real or CM base field F with geomEndEqRealField on
+    positive exponents and totally real or CM Galois Artin twists P/F, taking
+    local Euler identities, cuspidal functional equations, holomorphic
+    real-ramp Laplace data, and open-strip Dedekind zeta ERH as explicit typed
+    hypotheses (identifying the actual fields, objects, and duals is external).
+    To fit all seven declarations cleanly under the 1,000-line Challenge limit
+    without dropping any hypothesis or conclusion, RegistryChallenge.lean
+    unifies BrauerProductData directly over CommonCMFieldConstruction (keeping
+    fieldY = normalClosure(cmLift fieldP) and fieldH' = compositum fieldY
+    fieldB_nor explicit), places weight and evenInvDim directly on
+    PureTensorComparisonContext (removing the unused DoubleCoverWeightContext.V
+    wrapper), and passes top-level types H, (K, Q, Sample), and (G, H_Y, V_X)
+    as standard Lean type parameters on GlobalCliffordRepContext,
+    AllRepJointSatoTateContext, and IsogenyGaloisDescentContext.
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "OpenAI Codex"
+  notes: >-
+    Separate OpenAI Codex sessions independently verified the build, axiom
+    audit, kernel replay, Verso rendering, and comparator checks, and
+    independently assessed scope boundaries and the common externally
+    supported arithmetic subfamily (E_t : y^2 = x(x - 1)(x - t), t = 48 + 63k)
+    prior to any editorial forecast.
+alignment:
+  namespace: "RMSatoTateRegistry"
+  statements:
+    - source: "Theorem 2.2 (v2 lines 388-409): Fejer ramp bound, prime-power and prime error bounds, and locally uniform logarithmic Euler convergence on Re s > 1/2"
+      lean: "RMSatoTateRegistry.theorem_2_2_prime_estimates"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction given PrimeEstimateContext (unitary rep with
+        U^H = 0, local probability law, submodular profile cost inequality,
+        quadratic expansion, scalar rectangle bound, Fourier extraction,
+        Chebyshev higher-power bound, and partial summation). No Lean
+        construction of the restriction family.
+    - source: "Corollary 2.3 (v2 lines 566-581): finite-extension orbit-reindexed prime estimates, holomorphic unit after arbitrary finite deletions S', and general unitary W fixed-space subtraction"
+      lean: "RMSatoTateRegistry.corollary_2_3_field_estimates"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction over arbitrary finite D/F (unrestricted
+        signature) given FieldPrimeContext (hInducedOrbit with resDeg
+        multiplier, higher-power and partial-summation bounds, and deleted
+        log-Euler limit), together with general finite-dimensional unitary W
+        orthogonal-complement decomposition, fixed-freeness, pointwise trace
+        subtraction tr(W_perp g) = tr(W g) - dim W^{HD}, and normalized
+        weighted power-trace subtraction identity linked directly (iff) to
+        F.bD v j for all j >= 1.
+    - source: "Theorem 3.4 (v2 lines 871-903, comparison): pure-tensor complete reducibility, Clifford trace/rank comparison, and unique meromorphic-germ continuation on Re u > 1/2"
+      lean: "RMSatoTateRegistry.theorem_3_4_pure_tensor_comparison"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction over arbitrary finite D/F given
+        PureTensorComparisonContext. Uniqueness is stated as equality of
+        meromorphic germs on punctured neighborhoods in Re u > 1/2.
+    - source: "Theorem 3.4 (v2 lines 886-897, global unitary action): existential global unitary H_D-representation matching traces at positive return powers, fixed rank, and orthogonal complement traces"
+      lean: "RMSatoTateRegistry.theorem_3_4_global_clifford_representation_application"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction given GlobalCliffordRepContext H: constructs a
+        single unitary representation P_H of H_D matching traces at positive
+        return powers, coset-conjugation invariance, fixed-subspace rank, and orthogonal
+        complement traces bD v j. Equality of H with complementField.induced.H,
+        membership of h_p in supp, and continuity are external.
+    - source: "Theorem 3.5 (v2 lines 962-978): quantitative O(sqrt(x) log(2x)) character discrepancy, conditional Haar equidistribution, and compact-quotient pushforward"
+      lean: "RMSatoTateRegistry.theorem_3_5_all_rep_sato_tate_application"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction on one compact group K, finite discrete quotient
+        Q, Haar expectation haarK, and fixed sample sequence samples x given
+        AllRepJointSatoTateContext. Quantitative bound applies to fixed
+        continuous unitary characters with total sample count piD = (samples x).card
+        (identifying samples x with retained places is external); continuous
+        class functions satisfy the conditional limit for nonempty C;
+        pushforward is proved for any continuous surjective homomorphism onto a
+        compact group G' (geometric identification of forms is external).
+    - source: "Theorem 3.6 (v2 lines 1006-1018): Strong Tate equality of minus the shifted meromorphic order at u = 1, fixed rank, and rational cycle rank"
+      lean: "RMSatoTateRegistry.theorem_3_6_strong_tate"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction instantiating Theorem 3.4 at weight 2j given
+        StrongTateAnalyticContext, IsogenyGaloisDescentContext, hMatchJ, and
+        hMatchDim. Proves that at u = 1 minus the meromorphic order equals the
+        Tate fixed rank and equals the rational cycle rank, and
+        rationalCycleSubspace = tateSubspace (geometric identification with
+        CH^j_hom(X/D)_Q is external).
+    - source: "Theorem 4.1 (v2 lines 1076-1121): common CM overfield completion over F, functional equation, entire invariant quotient nonzero off Re u = 1/2, exact endpoint orders, and GRH"
+      lean: "RMSatoTateRegistry.theorem_4_1_brauer_complement_transfer_application"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Conditional deduction recording metadata for the original totally real or
+        CM base field F, pairwise symmetric powers (m, n) with geomEndEqRealField
+        on positive exponents (zero exponents require no variety), and finite
+        Galois Artin twists through totally real or CM P/F, given
+        BrauerComplementTransferContext (including supplied overfield equations,
+        local Euler identities, individual cuspidal Rankin--Selberg functional
+        equations, supplied holomorphic real-ramp Laplace transform laplaceHol on
+        Re z > 0 matching -Re(B'/B) on z > 1/2, and open-strip Dedekind zeta ERH).
+        Derives that H' contains P and B^nor, is CM and Galois over Q, that both
+        auxiliary primes are unramified in H', and that both split in B^nor, and
+        propagates the supplied realization implications from H' to K along
+        a finite sequence. Adjacent inclusions and cyclicity belong to the
+        arithmetic application. The proof internally assembles q and q_dual from
+        the supplied holomorphic units R_S, Gamma_F, q_loc, and q_loc_dual
+        (omitted-place/bad-place/archimedean interpretations external), extends
+        the Laplace equality to all z > 0 via Schwarz reflection, and excludes
+        critical-line poles as proof steps to prove the compared termwise Fejer-Laplace, Brauer degree, functional-equation,
+        entire-quotient, punctured-neighborhood factorization, exact orders -e
+        at 0 and 1, no other poles, and GRH conclusions in both u and s = u + w/2.
+acknowledgements: >-
+  Uses Mathlib v4.35.0 (including Mathlib.Analysis.Meromorphic.NormalForm,
+  Mathlib.Analysis.Asymptotics.Defs, Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic,
+  Mathlib.Topology.ContinuousMap.Algebra, Mathlib.LinearAlgebra.Dimension.Finrank,
+  Mathlib.LinearAlgebra.Matrix.Trace, and Mathlib.LinearAlgebra.Trace).

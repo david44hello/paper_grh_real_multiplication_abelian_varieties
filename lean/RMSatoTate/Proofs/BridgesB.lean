@@ -39,34 +39,37 @@ public import RMSatoTate.Proofs.Section2Primes
 /-!
 # Proofs for Paper-Specific Deduction Bridges (Section 2 & Theorem 3.4 Descent)
 
-Proves all three Lane B deduction bridges:
+Proves all three Section 2 and Theorem 3.4 deduction bridges:
 - **Bridge B1 (`proposition_2_1_ordered_line_transport_bridge`,
   `proposition_2_1_special_fibre_centralizer_eq`,
   `proposition_2_1_marked_clifford_transport_bridge`):**
-  Block structure from `CommutesWithGaloisEndo` (diagonal for `ε = +1`, anti-diagonal
-  line-swapping for `ε = -1` whose square preserves both lines and equals `-1` for unit
-  quaternions), exact coset-lift conjugation transport of ordered eigenvalues `(μ₀, μ₁)`
-  by `ε(x)` (including `z^(ε(x))` on the unit circle), special-fibre centralizer dimension
+  Block structure from `CommutesWithGaloisEndo` (diagonal for `ε = +1`; anti-diagonal for `ε = -1`
+  mapping each coordinate line into the opposite one, possibly to zero, with scalar square;
+  separate unit-quaternion clause `R ^ 2 = -1`), separate invertible coset-lift conjugation
+  transport of ordered eigenvalues `(μ₀, μ₁)` by `ε(x)` (with `‖z‖ = 1` for `z^(ε(x))`), special-fibre centralizer dimension
   saturation `M_sub = ⊤` via `ℂ ⊗[ℚ] C_ret`, and direct construction of `CliffordOrbitContext`
-  (`hStepConj` from `MarkedRestrictionCrossing.hNaturality` and `hFirstReturnCMAgree` from
-  coset-lift conjugation transport).
+  (`hStepConj` from `T.hFirstReturnConj` via `coherent_cycle_conjugator_of_first_return_conj`,
+  and `hFirstReturnCMAgree` from centralizer saturation + coset-lift conjugation transport).
 - **Bridge B2 (`theorem_2_2_independent_band_expansion_bridge`,
   `corollary_2_3_induced_unitary_rep`, `corollary_2_3_hInducedOrbit_bridge`):**
   - Proves distinct-band lag separation from `bandLen < Real.log 2`, Haar vanishing of
     `entrySignal` from `U.fixedSubspace = ⊥` and left Haar invariance, `2 d²` unitary frame
-    invariance, and derives `ManyIntervalProfileContext.hSumOutcomeExpectExpand` and `hLinZero`
-    directly from pointwise distinct-band independence.
-  - Constructs the actual finite-index induced unitary representation `Ind_{H_D}^H W`,
-    proves Frobenius reciprocity `(Ind W).fixedSubspace = ⊥`, proves
-    `tr((Ind W)(h^m)) = inducedFrobTrace H_D W h m`, and instantiates
-    `corollary_2_3_induced_orbit_trace_application` to prove `FieldPrimeContext.hInducedOrbit`
-    on actual local returns.
+    invariance, and proves the displayed summed expected-correlation expansion for `1 ≤ X` with
+    literal zero linear contribution from the supplied `1 ≤ X` distinct-band expectation
+    factorization, per-band mean, Fubini interchange, and integrability.
+  - Constructs the finite-index induced unitary representation `Ind_{H_D}^H W`, derives
+    `(Ind W).fixedSubspace = ⊥` from `W.fixedSubspace = ⊥` by Frobenius reciprocity
+    (the bridge supplies `D.hWNoInv`), proves `tr((Ind W)(h^m)) = inducedFrobTrace H_D W h m`,
+    and proves the numerical orbit identity from the supplied finite support `supp` and real
+    weights `prob` (probability-law conditions are external).
 - **Bridge B3 (`theorem_3_4_finite_extension_descent_bridge`):**
   Proves subquotient complete reducibility, finite-index normal induction complete
   reducibility (`IsCompletelyReducible (frobIndAct K_D B actB)` via coset-twisted direct
   sums and Maschke averaging over `K_D ⧸ B`), constructs the canonical injective
-  `Γ_D`-equivariant Frobenius embedding `emb : M_space →ₗ[ℂ] Ind_space`, and from Zariski
-  density constructs the algebraic `K_D`-action `actKD` extending `actΓD` and proves
+  `Γ_D`-equivariant Frobenius embedding `emb : M_space →ₗ[ℂ] Ind_space`, and from the separate
+  theorem argument `hZariskiDense` (matrix-coefficient density implication, outside
+  `FiniteExtensionDescentContext`) constructs an abstract `K_D`-action `actKD` extending
+  `actΓD` (algebraic-group interpretation of `K_D` is external) and proves
   `IsCompletelyReducible actKD`, `IsCompletelyReducible actΓD`, and equality of fixed
   subspaces.
 -/
@@ -87,12 +90,16 @@ private lemma int_units_eq_one_or_neg_one (u : ℤˣ) : u = 1 ∨ u = -1 :=
   Int.units_eq_one_or u
 
 /-- Block structure and interchanging-return square theorem from `CommutesWithGaloisEndo` on
-a diagonalized quadratic CM field `F`:
+`F : DiagonalizedCMField G C` (a `G`-set `C` with two separated functions permuted by `ε`;
+quadratic CM-field and embedding interpretations are external):
 1. `F.ε a = 1` forces `R` to be diagonal (`R 0 1 = 0 ∧ R 1 0 = 0`).
-2. `F.ε a = -1` forces `R` to be anti-diagonal (`R 0 0 = 0 ∧ R 1 1 = 0`), swapping the two
-   standard eigenlines `![1, 0]` and `![0, 1]`, while `R ^ 2` is diagonal and preserves both
-   eigenlines.
-3. For a unit quaternion `unitQuatMat z w` with `F.ε a = -1`, `z = 0` and `R ^ 2 = -1`. -/
+2. `F.ε a = -1` forces `R` to be anti-diagonal (`R 0 0 = 0 ∧ R 1 1 = 0`), mapping each coordinate
+   line `![1, 0]` and `![0, 1]` into the opposite one (possibly to zero; invertibility is not
+   required), with scalar square `R ^ 2 = diag2 (R 0 1 * R 1 0) (R 0 1 * R 1 0)`.
+3. Separate unit-quaternion clause (`IsUnitQuat z w`, `CommutesWithGaloisEndo F.emb a (unitQuatMat z w)`,
+   and `F.ε a = -1` imply `z = 0` and `(unitQuatMat z w) ^ 2 = -1`), and separate invertible
+   conjugation clauses (`Xinv * X = 1`, `X * Xinv = 1`, `CommutesWithGaloisEndo F.emb x X`, plus
+   `‖z‖ = 1` for `z^(F.ε x)`). -/
 theorem proposition_2_1_ordered_line_transport_bridge
     {G C : Type*} [Group G] [MulAction G C]
     (F : DiagonalizedCMField G C) :
@@ -249,7 +256,8 @@ theorem proposition_2_1_ordered_line_transport_bridge
 for a faithful `ℂ`-linear Tate-plane representation `ℂ ⊗[ℚ] C_ret ↪ (Fin d_E → M₂(ℂ))`
 whose image commutes with `diag(z₁ k, z₂ k)` (`z₁ k ≠ z₂ k`) at every `k : Fin d_E`,
 the `ℚ`-dimension of `C_ret` is at most `2 * d_E`; hence any `ℚ`-subspace `M_sub ≤ C_ret`
-of dimension `2 * d_E` (the quadratic CM field) equals all of `C_ret`. -/
+of dimension `2 * d_E` equals all of `C_ret` (identifying `M_sub` with a quadratic CM field is
+external to this record). -/
 theorem proposition_2_1_special_fibre_centralizer_eq (S : SpecialFibreCentralizerData) :
     Module.finrank ℚ S.C_ret ≤ 2 * S.d_E ∧ S.M_sub = ⊤ := by
   let diagSub : Submodule ℂ (Fin S.d_E → Matrix (Fin 2) (Fin 2) ℂ) :=
@@ -663,7 +671,7 @@ theorem proposition_2_1_marked_clifford_transport_bridge {Place : Type}
   ⟨fun o v y => (markedCliffordTransport_toClifford T).hStepConj o v y,
    fun o v y i hSurv => (markedCliffordTransport_toClifford T).hFirstReturnCMAgree o v y i hSurv⟩
 
-/-- Defs-only wrapper of Bridge B1 for `Paper.Statements` / `Challenge`. -/
+/-- Defs-only wrapper of Bridge B1 for `Paper.Statements`. -/
 theorem proposition_2_1_marked_clifford_transport_bridge_export {Place : Type}
     (T : MarkedCliffordTransportContext Place) :
     (∃ (conjMat conjMatInv : ∀ o, Place → (T.signTorus.GD ⧸ T.stab o) →
@@ -994,11 +1002,12 @@ private lemma intervalIntegrable_finset_sum_fun {ι : Type*} [DecidableEq ι]
     exact (hf x (Finset.mem_insert_self x s)).add
       (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-/-- Bridge B2(a) main theorem: from `IndependentBandProfileData` (using ONLY `bandLen < log 2`,
-pointwise distinct-band independence `hDistinctBandIndep`, per-band mean `hMeanDensity`,
-`U.fixedSubspace = ⊥`, bi-invariant `haarH`, and Fubini interchange `hExpectOutcomeFubini`),
-PROVES `ManyIntervalProfileContext.hSumOutcomeExpectExpand` (with `profileLin = 0` proved
-from `U.fixedSubspace = ⊥`) for ANY arbitrary `frameBase : ℕ → I.H → I.H`. -/
+/-- Bridge B2(a) main theorem: from `IndependentBandProfileData` (using `bandLen < log 2`,
+`U.fixedSubspace = ⊥`, bi-invariant `haarH`, entry integrability independent of `X`, and for
+`1 ≤ X` the supplied distinct-band expectation factorization `hDistinctBandIndep`, per-band mean
+`hMeanDensity`, and Fubini interchange `hExpectOutcomeFubini`), proves for `1 ≤ X` the displayed
+summed expected-correlation expansion with literal zero linear contribution for any
+`frameBase : ℕ → I.H → I.H`. -/
 theorem theorem_2_2_independent_band_expansion_bridge (I : IndependentBandProfileData)
     (frameBase : ℕ → I.H → I.H) :
     ∀ α X : ℝ, 1 ≤ X →
@@ -1698,8 +1707,10 @@ theorem corollary_2_3_induced_unitary_rep {H : Type*} [Group H]
     · simp [hFix]
 
 /-- Bridge B2(b) main theorem: instantiates `inducedUnitaryRep` and
-`corollary_2_3_induced_orbit_trace_application` directly on actual local returns to PROVE
-`FieldPrimeContext.hInducedOrbit` and `(Ind W).fixedSubspace = ⊥`. -/
+`corollary_2_3_induced_orbit_trace_application` to derive `(Ind W).fixedSubspace = ⊥` using
+`D.hWNoInv : D.W.fixedSubspace = ⊥` and to prove the
+weighted numerical orbit equation from the supplied finite support `supp` and real weights `prob`
+(probability-law nonnegativity/mass-one conditions are external). -/
 theorem corollary_2_3_hInducedOrbit_bridge (D : InducedFieldOrbitBridgeData) :
     (inducedUnitaryRep D.H_D D.cosetEquiv D.W).fixedSubspace = ⊥ ∧
     ∀ p : ℕ, Nat.Prime p → D.isRetainedPrime p → ∀ m : ℕ, 1 ≤ m →
@@ -1758,7 +1769,7 @@ theorem corollary_2_3_hInducedOrbit_bridge (D : InducedFieldOrbitBridgeData) :
           refine Finset.sum_congr rfl fun h _ => by ring
         · simp [hdvd]
 
-/-- Defs-only wrapper of Bridge B2(b) for `Paper.Statements` / `Challenge`. -/
+/-- Defs-only wrapper of Bridge B2(b) for `Paper.Statements`. -/
 theorem corollary_2_3_hInducedOrbit_bridge_export (D : InducedFieldOrbitBridgeData) :
     ∃ U : UnitaryMatrixRep D.H (D.idx * D.d),
       (∀ h : D.H, U.ρ h = inducedBlockMatrix D.H_D D.cosetEquiv D.W h) ∧
@@ -2219,12 +2230,13 @@ private lemma exists_linearFunctional_ne_zero {V : Type*} [AddCommGroup V] [Modu
     rw [one_smul]
   simp [φ, heS, heL]
 
-/-- Bridge B3 main theorem (Theorem 3.4 finite-extension algebraic descent):
-from `D : FiniteExtensionDescentContext` and Zariski density of `D.ι(Γ_D)` in `K_D` on
+/-- Bridge B3 main theorem (Theorem 3.4 finite-extension descent):
+from `D : FiniteExtensionDescentContext` (with abstract group `K_D`; algebraicity is external)
+and the supplied matrix-coefficient density implication `hZariskiDense` on
 `Ind_space := FrobIndSpace D.B D.actB`, CONSTRUCTS:
 - `Ind_space := FrobIndSpace D.B D.actB`, `actInd := frobIndAct D.B D.actB`,
 - the canonical injective `Γ_D`-equivariant Frobenius embedding `emb : D.M_space →ₗ[ℂ] Ind_space`,
-- the descended algebraic `K_D`-action `actKD : K_D → (D.M_space →ₗ[ℂ] D.M_space)` extending `D.actΓD`,
+- an abstract `K_D`-action `actKD : K_D → (D.M_space →ₗ[ℂ] D.M_space)` extending `D.actΓD`,
 AND PROVES:
 1. `IsCompletelyReducible actInd` (via subquotient + finite-index Maschke averaging over `K_D ⧸ B`),
 2. `Function.Injective emb` and `K_D`-equivariance `emb (actKD k x) = actInd k (emb x)`,
@@ -2496,13 +2508,14 @@ theorem theorem_3_4_finite_extension_descent_bridge (D : FiniteExtensionDescentC
   exact ⟨emb, actKD, hEmbInj, hActKDOne, hActKDMul, hActKDExt, hActKDExtPow, hEmbEquivKD,
     hEmbEquivΓ, hRedInd, hRedKD, hRedΓD, hFixedEq⟩
 
-/-- Bridge B3 companion (Theorem 3.4 normalized double-cover trace & parity transfer):
-for finite-dimensional `D.M_space` and a central double-cover element `z_cent : D.K_D` acting
-by `(-1 : ℂ)^w • id` on the descended `K_D`-action `actKD`, proves:
+/-- Bridge B3 companion (Theorem 3.4 trace & odd-weight parity transfer):
+for finite-dimensional `D.M_space` and any element `z_cent : D.K_D` (its central double-cover
+interpretation is external), proves:
 1. Every Frobenius power trace on `K_D` matches `D.actΓD`:
    `LinearMap.trace ℂ D.M_space (actKD (D.ι g ^ j)) = LinearMap.trace ℂ D.M_space (D.actΓD (g ^ j))`.
-2. In odd weight `w`, the central double-cover element forces both `linearFixedSubspace actKD = ⊥`
-   and `linearFixedSubspace D.actΓD = ⊥` (hence `finrank = 0 = expectedInvDim w evenInvDim`). -/
+2. In odd weight `w`, if `z_cent` acts by `(-1 : ℂ)^w • id` on `actKD`, then both
+   `linearFixedSubspace actKD = ⊥` and `linearFixedSubspace D.actΓD = ⊥`
+   (hence `finrank = 0 = expectedInvDim w evenInvDim`). -/
 theorem theorem_3_4_descent_trace_and_parity (D : FiniteExtensionDescentContext)
     [FiniteDimensional ℂ D.M_space]
     (hZariskiDense : ∀ (f : FrobIndSpace D.B D.actB) (φ : FrobIndSpace D.B D.actB →ₗ[ℂ] ℂ),

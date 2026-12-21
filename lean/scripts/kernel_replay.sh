@@ -482,7 +482,7 @@ main_full_run() {
         for label in "${EXPORT_CHECKERS[@]}"; do record "$label" "SKIPPED(export failed)"; done
         record "export checker coverage" "0/${#EXPORT_CHECKERS[@]} accepted"
     fi
-    record "not exported (unsafe/partial)" "$(grep -c '^skipped unsafe/partial:' "$names_file.skipped" || true) declarations listed; native replay scope only"
+    record "not exported (unsafe/partial)" "$(grep -c '^skipped unsafe/partial:' "$names_file.skipped" || true) declarations listed; excluded from both native replay and export ($LIB_NAME library only)"
 
     after=$(snapshot_inputs) || die "cannot recheck replay inputs"
     printf 'before=%s\nafter=%s\n' "$before" "$after" > "$WORK_DIR/input-snapshots.txt"

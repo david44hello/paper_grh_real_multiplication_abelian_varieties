@@ -38,16 +38,19 @@ public import RMSatoTate.Proofs.Section2Primes
 
 Proves:
 - Finite-group `H^1 = 0` coboundary averaging (`theorem_3_5_cocycle_coboundary`).
-- Universal all-character & Peter--Weyl continuous-class-function joint Sato--Tate law on
+- Universal continuous-class-function joint Sato--Tate law on
   ONE fixed compact group, left-invariant `C(K, ℂ)` Haar functional, and sample sequence
   (`theorem_3_5_joint_sato_tate`).
-- Unconditional continuous pushforward equidistribution to products, powers, and forms
-  (`theorem_3_5_pushforward_forms`).
+- Continuous pushforward equidistribution along a compact quotient when `C` is nonempty
+  (`theorem_3_5_pushforward_forms`; geometric form identification is external).
 - Catalan count, `SL_2(ℚ)`-invariance of pairwise alternating 2-tensors, leading-word linear
-  independence, and exact spanning of `SL_2`-invariants (`theorem_3_6_catalan_sl2_invariants`).
-- Graded Kunneth-parity + PROVED noncrossing-pairing spanning + isogeny/Galois descent
+  independence, and conditional spanning given a dimension upper bound
+  (`theorem_3_6_catalan_sl2_invariants`), plus the unconditional dimension bound and exact
+  spanning of `sl2TensorInvSubspace m` (`theorem_3_6_sl2_invariants_unconditional`).
+- Graded Kunneth-parity + proved noncrossing-pairing spanning + isogeny/Galois descent
   (`theorem_3_6_isogeny_galois_descent`).
-- Strong Tate conjecture in every codimension over `D / F` (`theorem_3_6_strong_tate`).
+- Conditional equality at `u = 1` of minus the meromorphic order, fixed rank, and rational
+  cycle rank given `hMatchJ`, `hMatchDim`, and descent inputs (`theorem_3_6_strong_tate`).
 -/
 
 public section
@@ -251,7 +254,7 @@ theorem theorem_3_5_joint_sato_tate (J : JointSatoTateContext) :
         ext k; simp [JointSatoTateContext.indicatorCont, hC]
       rw [h0, map_zero]
     · simp [JointSatoTateContext.charSumC, JointSatoTateContext.piDC, hC]
-  -- Quantitative O(√x log(2x)) bound for EVERY character j : J.CharIdx
+  -- Quantitative O(√x log(2x)) discrepancy bound (after subtracting the Haar main term) for every supplied continuous class function J.charK j
   have hAllCharO : ∀ j : J.CharIdx,
       (fun x : ℝ => J.charSumC (J.charK j) x - (J.piD x : ℂ) * J.haarIntegral (J.charK j))
         =O[atTop] (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) := by
@@ -356,7 +359,7 @@ theorem theorem_3_5_joint_sato_tate (J : JointSatoTateContext) :
       simp [Finset.sum_apply]
     rw [hfun]
     exact hsum
-  -- Quantitative O(√x log(2x)) bound for EVERY finite linear combination of characters
+  -- Quantitative O(√x log(2x)) discrepancy bound (after subtracting the Haar main term) for every finite linear combination of the continuous class functions J.charK j
   have hCombCharO : ∀ (s : Finset J.CharIdx) (c : J.CharIdx → ℂ),
       (fun x : ℝ => J.charSumC (∑ j ∈ s, c j • J.charK j) x -
         (J.piD x : ℂ) * J.haarIntegral (∑ j ∈ s, c j • J.charK j))
@@ -392,11 +395,11 @@ theorem theorem_3_5_joint_sato_tate (J : JointSatoTateContext) :
     rw [hEq]
     exact Asymptotics.IsBigO.sum fun j _ => (hAllCharO j).const_mul_left (c j)
   refine ⟨hMuNN, hMuLe1, hNonemptyIff, hEmpty, hCombCharO, hPiDCAsymp, fun hNe f hf => ?_⟩
-  -- Unconditional conditional Haar equidistribution for EVERY f : C(J.K, ℂ)!
+  -- Conditional Haar equidistribution for every continuous class function f : C(J.K, ℂ) when J.C is nonempty.
   have hMuPos : 0 < J.muC := hNonemptyIff.mp hNe
   have hMuNe : (J.muC : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hMuPos.ne'
   have hDen := joint_piDC_div_tendsto J hPiDCAsymp
-  -- Step A: Convergence for every single character J.charK j
+  -- Step A: Convergence for every single supplied continuous class function J.charK j
   have hCharTend : ∀ j : J.CharIdx,
       Tendsto (fun x : ℝ => J.charSumC (J.charK j) x / (J.piDC x : ℂ)) atTop
         (nhds (J.haarIntegral (J.charK j) / (J.muC : ℂ))) := by
@@ -2270,7 +2273,7 @@ theorem theorem_3_6_isogeny_galois_descent (C : IsogenyGaloisDescentContext) :
     exact ⟨hPullSurj v, hv⟩
   exact ⟨hOddZero, hAlgTop, hAvgFixed, hAvgAlg, hSurj, hImgEq, hEq, by rw [hEq]⟩
 
-/-! ### Strong Tate conjecture in every codimension (Theorem 3.6) -/
+/-! ### Conditional Strong Tate equality given `hMatchDim` and descent inputs (Theorem 3.6) -/
 
 theorem theorem_3_6_strong_tate
     (A : StrongTateAnalyticContext) (C : IsogenyGaloisDescentContext)

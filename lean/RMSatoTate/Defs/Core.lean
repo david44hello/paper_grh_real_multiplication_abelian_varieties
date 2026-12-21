@@ -35,19 +35,26 @@ Definitions and named external-input structures for Sections 2, 3, and 4:
 - Submodular profile cost calculus, oscillating mixtures, and unitary trace correlation (Thm. 2.2).
 - Arbitrary-group Frobenius reciprocity (no finiteness assumption on `H`) and induced orbit
   trace decomposition (Cor. 2.3).
-- Real multiplication plane dichotomy, open-subgroup-to-global quadratic twist rigidity,
-  `Sym^4` invariant in `N_{SU(2)}(S^1)`, connected kernel, unconditional sign-grouped
-  character lift, and genuine induced block-permutation Clifford orbit comparison using
-  single-step unitary matrix/CM arrows `orbitMatrixProd`/`orbitScalarProd`, actual coset
-  fixation, conjugated ambient powers in stabilizers, orbit-coherent first-return traces,
-  and Frobenius-reciprocity induced invariant dimensions (Lemmas 3.1--3.3, §3.2 Eqs. (3.1)--(3.2)).
-- Double-cover weight parity, finite-group `H^1 = 0` coboundary averaging, noncrossing-pairing
-  alternating tensors & `SL_2`-invariant spanning (Catalan count + leading-word linear
-  independence), and graded cohomology `H_Y : ℕ → Type` with genuine degree-adding cup
-  products `H_Y d₁ → H_Y d₂ → H_Y (d₁ + d₂)` deriving `AlgY (2 * j) = ⊤` on mixed products
-  `Y × Z` WITHOUT assuming non-CM spanning (Theorems 3.4--3.6).
+- Real multiplication plane dichotomy, normal-subgroup-to-global quadratic twist rigidity given
+  equal nonzero determinants (openness is part of the application), `Sym^4` invariant in
+  `N_{SU(2)}(S^1)`, connected kernel, unconditional sign-grouped character lift, and induced
+  block-permutation Clifford orbit comparison using single-step unitary `stepK` matrices and
+  `stepH` matrices related via invertible basis-change matrices `conjMat` / `conjMatInv` (not
+  required to be unitary), unit-modulus CM scalars `stepEK`/`stepEH`,
+  `orbitMatrixProd`/`orbitScalarProd`, actual coset fixation, conjugated ambient powers in
+  stabilizers, orbit-coherent first-return traces, and Frobenius-reciprocity induced invariant
+  dimensions (Lemmas 3.1--3.3, §3.2 Eqs. (3.1)--(3.2)).
+- Double-cover weight parity, finite-group `H^1 = 0` coboundary averaging, pairwise alternating
+  2-tensors & PROVED `SL_2`-invariant spanning of `sl2TensorInvSubspace m` (Catalan count +
+  leading-word linear independence), and graded `ℚ`-spaces `H_Y : ℕ → Type` with degree-adding
+  bilinear products `cupProd`, designated degree-0 seed `unitH0 ∈ AlgY 0` (no unit law required),
+  and a spanning family of possibly overlapping submodules `kunnethTerm` with parity and
+  even-piece inclusion deriving `AlgY (2 * j) = ⊤` from supplied `hAltToLefschetz`,
+  `hKunnethSpan`, and `hEvenKunnethCup` (direct-sum, bidegree, and geometric interpretations are
+  external; Theorems 3.4--3.6).
 - Separated `GalP'` -> `GalP` Artin inflation + quadratic-character pairing (Remark 4.2) and
-  simultaneous potential automorphy with CM Galois `H' ⊇ P` and universal descent (Lemma 4.3).
+  simultaneous potential automorphy with CM Galois `H' ⊇ P` and propagation of cuspidal
+  realization along finite sequences of supplied implications (Lemma 4.3).
 -/
 
 @[expose] public section
@@ -133,6 +140,8 @@ structure SubmodularCost (α : Type*) [DistribLattice α] [OrderBot α] where
   hBot : cost ⊥ = 0
   hSubmod : ∀ x y, cost (x ⊓ y) + cost (x ⊔ y) ≤ cost x + cost y
 
+/-- Supplied interval-integral and variation-bound data on `[a, c]` (no `IntervalIntegrable`
+hypothesis, derivative law, or random-mixture probability space is enforced by this record). -/
 structure OscillatingIntervalData where
   a : ℝ
   c : ℝ
@@ -223,7 +232,7 @@ def InducedOrbitData.inducedTracePerp (D : InducedOrbitData) (m : ℕ) : ℂ :=
   ∑ v : Fin D.numOrbits,
     if D.orbitLen v ∣ m then (D.orbitLen v : ℂ) * D.traceWPerp v (m / D.orbitLen v) else 0
 
-/-! ### Section 3.1: Real multiplication plane dichotomy, open-subgroup twist, and kernel -/
+/-! ### Section 3.1: Real multiplication plane dichotomy, normal-subgroup twist, and kernel -/
 
 structure RMPlaneDichotomyInput where
   factor : RealMultiplicationFactor
@@ -236,6 +245,10 @@ structure RMPlaneDichotomyInput where
   isCMWithCommonSign : Prop
   hDim2 : factor.centralizerDimOverE = 2 ↔ isCMWithCommonSign
 
+/-- Passage from projective equivalence on a normal subgroup `N ≤ Γ` with trivial `PGL₂`
+centralizer and equal nonzero determinants on all of `Γ` (`hDetEq`, `hDetNeZero`) to a global
+quadratic twist on `Γ` (no topology or openness is required by this record; openness is the
+geometric specialization). -/
 structure OpenSubgroupTwistContext (Γ : Type*) [Group Γ] where
   ρ₁ : Γ →* Matrix (Fin 2) (Fin 2) ℂ
   ρ₂ : Γ →* Matrix (Fin 2) (Fin 2) ℂ
@@ -483,7 +496,10 @@ def NoncrossingPairing.altTensor {m : ℕ} (P : NoncrossingPairing m) :
     (Fin (2 * m) → Fin 2) → ℚ :=
   fun w => ∏ i : Fin (2 * m), if i < P.partner i then alt2Form (w i) (w (P.partner i)) else 1
 
-/-- Diagonal action of `A : Matrix (Fin 2) (Fin 2) ℚ` on `(ℚ^2)^{⊗ 2m}`. -/
+/-- Input-first diagonal tensor operator of `A : Matrix (Fin 2) (Fin 2) ℚ` on `(ℚ^2)^{⊗ 2m}`
+(contracting with `A (u i) (w i)`, i.e., tensor power of `Aᵀ`: applying the operator for `A` after
+that for `B` gives the operator for `B * A`; invariants are unchanged since transposition permutes
+`det = 1` matrices). -/
 def sl2TensorAct {m : ℕ} (A : Matrix (Fin 2) (Fin 2) ℚ)
     (T : (Fin (2 * m) → Fin 2) → ℚ) : (Fin (2 * m) → Fin 2) → ℚ :=
   fun w => ∑ u : Fin (2 * m) → Fin 2, (∏ i : Fin (2 * m), A (u i) (w i)) * T u
@@ -521,8 +537,9 @@ def gradedCupDeg (d₀ : ℕ) : ∀ (r : ℕ), (Fin r → ℕ) → ℕ
   | 0, _ => d₀
   | r + 1, qs => gradedCupDeg d₀ r (fun i => qs i.castSucc) + 2 * qs (Fin.last r)
 
-/-- Multi-factor graded cup product multiplying `r` independent `SL_2`-factor classes of
-degrees `2 * qs i` with a degree-`d₀` CM Hodge seed. -/
+/-- Multi-factor graded product multiplying `r` classes `xs i : H_Y (2 * qs i)` with a
+degree-`d₀` seed `z : H_Y d₀` via `cupProd` (independence, `SL_2`-invariance, and CM Hodge
+interpretations belong to external applications or separate hypotheses such as `hEvenKunnethCup`). -/
 def gradedCupMulti {H_Y : ℕ → Type} [∀ d, AddCommGroup (H_Y d)] [∀ d, Module ℚ (H_Y d)]
     (cupProd : ∀ {d₁ d₂ : ℕ}, H_Y d₁ →ₗ[ℚ] H_Y d₂ →ₗ[ℚ] H_Y (d₁ + d₂))
     (d₀ : ℕ) : ∀ (r : ℕ) (qs : Fin r → ℕ),
@@ -555,38 +572,48 @@ structure IsogenyGaloisDescentContext where
   act : G → (V_X →ₗ[ℚ] V_X)
   hActOne : ∀ v, act 1 v = v
   hActMul : ∀ g h v, act (g * h) v = act g (act h v)
-  /-- Graded algebraic cycle subspaces `AlgY d ≤ H_Y d` and unit class `unitH0 ∈ AlgY 0`. -/
+  /-- Supplied graded subspaces `AlgY d ≤ H_Y d` closed under `cupProd` and designated degree-0
+  seed `unitH0 ∈ AlgY 0` (no multiplicative identity law for `unitH0` and no algebraic-cycle
+  interpretation are enforced by this record). -/
   AlgY : ∀ d, Submodule ℚ (H_Y d)
   unitH0 : H_Y 0
   hUnitAlg : unitH0 ∈ AlgY 0
   /-- Degree-adding bilinear cup product `H_Y d₁ × H_Y d₂ → H_Y (d₁ + d₂)` preserving `AlgY`. -/
   cupProd : ∀ {d₁ d₂ : ℕ}, H_Y d₁ →ₗ[ℚ] H_Y d₂ →ₗ[ℚ] H_Y (d₁ + d₂)
   hAlgCup : ∀ {d₁ d₂ : ℕ}, ∀ x ∈ AlgY d₁, ∀ y ∈ AlgY d₂, cupProd x y ∈ AlgY (d₁ + d₂)
-  /-- Degree-2 Lefschetz `(1,1)` divisor classes in `H_Y 2` (algebraic by Lefschetz `(1,1)`). -/
+  /-- Supplied degree-2 submodule `deg2Lefschetz ≤ AlgY 2` (motivated by Lefschetz `(1,1)`
+  divisor classes). -/
   deg2Lefschetz : Submodule ℚ (H_Y 2)
   hDeg2Alg : deg2Lefschetz ≤ AlgY 2
-  /-- Graded algebraic classes on CM factor `Z` (OpenAI CM Hodge Thm. 1.1). -/
+  /-- Supplied graded submodules `cmHodgeAlg d ≤ AlgY d` (motivated by algebraic classes on a CM
+  factor `Z`). -/
   cmHodgeAlg : ∀ d, Submodule ℚ (H_Y d)
   hCMAlg : ∀ d, cmHodgeAlg d ≤ AlgY d
-  /-- Family of non-CM `SL_2`-invariant realizations indexed by copy/factor choices
-  `nonCMIdx q`, sending each pairwise alternating 2-tensor `P.altTensor` to a `q`-fold
-  graded cup product of degree-2 Lefschetz `(1,1)` classes in `deg2Lefschetz`. -/
+  /-- Supplied family of `ℚ`-linear maps `nonCMInvMap q ι` indexed by `nonCMIdx q`, with
+  `hAltToLefschetz` sending each noncrossing pairing tensor `P.altTensor` to a left-associated
+  `q`-fold `gradedCupFold` starting from the designated seed `unitH0 ∈ AlgY 0` and successively
+  multiplying `q` elements of `deg2Lefschetz` (at `q = 0` the fold is `unitH0`; no unit law,
+  associativity, `SL_2`-equivariance, or geometric realization follows; separate from the labeled
+  algebra argument in `LabeledCopyDescentContext`). -/
   nonCMIdx : ℕ → Type
   nonCMInvMap : ∀ q : ℕ, nonCMIdx q → ((Fin (2 * q) → Fin 2) → ℚ) →ₗ[ℚ] H_Y (2 * q)
   hAltToLefschetz : ∀ (q : ℕ) (ι : nonCMIdx q) (P : NoncrossingPairing q),
     ∃ ys : Fin q → H_Y 2, (∀ i, ys i ∈ deg2Lefschetz) ∧
       nonCMInvMap q ι P.altTensor =
         (show 0 + 2 * q = 2 * q by omega) ▸ gradedCupFold cupProd 0 q ys unitH0
-  /-- Kunneth degree-`(a, 2j - a)` summands spanning potential Tate classes in `H_Y (2 * j)`. -/
+  /-- Supplied family of submodules `kunnethTerm : Fin (2 * j + 1) → Submodule ℚ (H_Y (2 * j))`
+  whose supremum is `⊤` (`hKunnethSpan`; distinct pieces may overlap, and Kunneth direct-sum /
+  bidegree interpretations are external). -/
   kunnethTerm : Fin (2 * j + 1) → Submodule ℚ (H_Y (2 * j))
   hKunnethSpan : (⨆ a : Fin (2 * j + 1), kunnethTerm a) = ⊤
   hCentralSL2Fix : ∀ (a : Fin (2 * j + 1)) (v : H_Y (2 * j)), v ∈ kunnethTerm a →
     ((-1 : ℚ) ^ (a : ℕ)) • v = v
-  /-- Even Kunneth summands `(2p, 2(j - p))` are spanned by multi-factor graded cup products
-  over ALL independent `SL_2` factors and copy-label choices `ι : ∀ i, nonCMIdx (qs i)`
-  (with `2 * qs i ≤ 2 * j`), cupped with CM Hodge classes `cmHodgeAlg (2*(j-p))`.
-  (Spanning of each `sl2TensorInvSubspace (qs i)` by degree-2 divisor products is PROVED
-  inside Lean, not assumed!) -/
+  /-- Supplied even-piece spanning input: each even-index submodule `kunnethTerm ⟨2 * p, hp⟩`
+  (within the possibly overlapping spanning family) is contained in the span of multi-factor
+  `gradedCupMulti` products of `nonCMInvMap` images of `sl2TensorInvSubspace (qs i)` with seeds
+  in `cmHodgeAlg (2 * (j - p))` (inside Lean, spanning of `sl2TensorInvSubspace (qs i)` by
+  noncrossing pairwise alternating 2-tensors is proved and mapped to `deg2Lefschetz` products via
+  `hAltToLefschetz`; direct-sum, bidegree, independence, and geometric interpretations are external). -/
   hEvenKunnethCup : ∀ (p : ℕ) (hp : 2 * p < 2 * j + 1),
     kunnethTerm ⟨2 * p, hp⟩ ≤
       Submodule.span ℚ

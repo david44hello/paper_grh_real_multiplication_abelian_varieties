@@ -1,6 +1,6 @@
 # Kernel axiom audit
 
-Lean reported dependencies for 54 distinct declarations in 54 mapped rows of CLAIM_MAP.tsv. Rows without a declaration: 0.
+Lean reported dependencies for 61 distinct declarations in 61 mapped rows of CLAIM_MAP.tsv. Rows without a declaration: 0.
 
 The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. CLAIM_MAP.tsv describes the scope of each statement.
 
@@ -60,3 +60,10 @@ The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. 
 | `RMSatoTate.Paper.theorem_4_1_hadamard_boundary_nonvanishing` | 39 | `Classical.choice`, `Quot.sound`, `propext` |
 | `RMSatoTate.Paper.theorem_4_1_laplace_linear_moment` | 37 | `Classical.choice`, `Quot.sound`, `propext` |
 | `RMSatoTate.Paper.theorem_4_1_pairing_line_and_brauer_local_bridge` | 53 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.corollary_2_3_field_estimates` | 57 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.theorem_2_2_prime_estimates` | 56 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.theorem_3_4_global_clifford_representation_application` | 62 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.theorem_3_4_pure_tensor_comparison` | 58 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.theorem_3_5_all_rep_sato_tate_application` | 59 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.theorem_3_6_strong_tate` | 60 | `Classical.choice`, `Quot.sound`, `propext` |
+| `RMSatoTateRegistry.theorem_4_1_brauer_complement_transfer_application` | 61 | `Classical.choice`, `Quot.sound`, `propext` |

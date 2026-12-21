@@ -4,25 +4,21 @@ module
 public import Mathlib.Data.Nat.Notation
 
 /-!
-# Arithmetic Scope and Restriction Predicates
+# Arithmetic Scope Metadata and Restriction Predicates
 
-Encodes the exact arithmetic hypotheses and explicit scope boundaries of the paper:
-- `FieldSignature` and `IsTotallyRealOrCM` for number-field signatures.
-- `RealMultiplicationFactor` for an abelian variety over `F` with self-adjoint real
-  multiplication by a totally real field `E` of degree equal to its dimension.
-- `MarkedFamilyScope` for Sections 2--3, carrying field identities `baseFieldId`,
-  `extFieldId` and signatures, where the base field `F` is totally real or CM (unrestricted
-  in Section 2) and the observation extension `D / F` is an arbitrary finite extension
-  (possibly of mixed signature).
-- `CompletedPairScope` for Section 4 (Theorem 4.1), which strictly enforces:
-  1. base field `F` totally real or CM;
-  2. finite Galois Artin-twist field `P / F` totally real or CM (no arbitrary mixed-signature
-     extensions);
-  3. geometric data required ONLY for positive symmetric exponents `m > 0` or `n > 0`, with
-     `End^0_F(A_i) = End^0_{Fbar}(A_i) = E_i` on every factor used (`m = 0` or `n = 0` needs
-     no variety, and `m = n = 0` permits any complex Artin representation of `Gal(P / F)`);
-  4. pairwise symmetric powers `Sym^m R_1 ⊗ Sym^n R_2 ⊗ τ` (no unrestricted many-factor
-     products).
+Records abstract metadata and restriction predicates corresponding to the paper's arithmetic scope
+(no number-field, extension, Galois, Artin-action, or abelian-variety construction is enforced by
+these records; those belong to the external arithmetic specialization):
+- `FieldSignature` and `IsTotallyRealOrCM` for signature tags.
+- `RealMultiplicationFactor` for supplied dimension, centralizer dimension, and `geomEndEqRealField`
+  predicate (with one-way implication `geomEndEqRealField → centralizerDimOverE = 1`).
+- `MarkedFamilyScope` for Sections 2--3, storing natural-number identifiers `baseFieldId`,
+  `extFieldId` and signature tags (`baseSignature` satisfying `IsTotallyRealOrCM`).
+- `CompletedPairScope` for Section 4 (Theorem 4.1), storing natural-number identifiers
+  `baseFieldId` and `twistFieldId`, signature tags satisfying `IsTotallyRealOrCM`, symmetric
+  exponents `(m, n)`, and optional `RealMultiplicationFactor` entries required for positive
+  exponents `m > 0` or `n > 0` with `geomEndEqRealField` (identifier distinctness, field
+  extensions, finiteness, Galois/Artin actions, and actual varieties/duals are external).
 -/
 
 @[expose] public section
@@ -40,24 +36,24 @@ inductive FieldSignature where
 def IsTotallyRealOrCM (s : FieldSignature) : Prop :=
   s = .totallyReal ∨ s = .cm
 
-/-- Metadata for a single abelian variety `A / F` with self-adjoint real multiplication
-by a totally real field `E` of degree equal to `dim A`. -/
+/-- Metadata record for a single factor (motivating arithmetic specialization: an abelian variety
+`A / F` with self-adjoint real multiplication by a totally real field `E` of degree `dim A`). -/
 structure RealMultiplicationFactor where
-  /-- Dimension of the abelian variety `A` (equals `[E : Q]`). -/
+  /-- Supplied positive natural number `dim` (motivating interpretation: `dim A = [E : Q]`). -/
   dim : ℕ
-  /-- Positivity of the dimension. -/
+  /-- Positivity of `dim`. -/
   hDimPos : 1 ≤ dim
-  /-- Dimension over `E` of the geometric centralizer `B = End^0_E(A_{Fbar})`. -/
+  /-- Supplied natural number `centralizerDimOverE` (motivating interpretation:
+  `dim_E End^0_E(A_{Fbar})`). -/
   centralizerDimOverE : ℕ
-  /-- Geometric endomorphism algebra equals the given real field:
-  `End^0_F(A) = End^0_{Fbar}(A) = E` (implies `centralizerDimOverE = 1`). -/
+  /-- Supplied proposition `geomEndEqRealField` with one-way consequence `centralizerDimOverE = 1`
+  (motivating interpretation: `End^0_F(A) = End^0_{Fbar}(A) = E`). -/
   geomEndEqRealField : Prop
   hGeomEndDim : geomEndEqRealField → centralizerDimOverE = 1
 
-/-- Scope of Section 3: a finite family of marked RM abelian varieties over a totally real
-or CM base field `F` (identified by `baseFieldId`), observed over an arbitrary finite
-extension `D / F` (identified by `extFieldId`, whose signature `extSignature` is
-unrestricted and may be mixed). -/
+/-- Metadata record for the Section 3 scope: stores natural-number identifiers `baseFieldId`,
+`extFieldId`, signature tags (`baseSignature` satisfying `IsTotallyRealOrCM`), and a list of
+`RealMultiplicationFactor` entries (extension, finiteness, and field constructions are external). -/
 structure MarkedFamilyScope where
   baseFieldId : ℕ
   baseSignature : FieldSignature
@@ -66,11 +62,11 @@ structure MarkedFamilyScope where
   extSignature : FieldSignature
   factors : List RealMultiplicationFactor
 
-/-- Exact scope of Section 4 (Theorem 4.1): over a totally real or CM base field `F`
-(identified by `baseFieldId`), pairwise symmetric exponents `(m, n)`, optional RM factors
-required only for positive exponents (with geometric endomorphism algebra equal to their
-given real fields), and a finite Galois Artin twist through a totally real or CM extension
-`P / F` (identified by `twistFieldId`). -/
+/-- Metadata record for the Section 4 (Theorem 4.1) scope: stores natural-number identifiers
+`baseFieldId` and `twistFieldId` (not constrained to be distinct), signature tags satisfying
+`IsTotallyRealOrCM`, symmetric exponents `(m, n)`, and optional `RealMultiplicationFactor` entries
+required for positive exponents with supplied predicate `geomEndEqRealField` (no extension,
+finiteness, Galois, Artin-action, or arithmetic realization law is enforced by this record). -/
 structure CompletedPairScope where
   baseFieldId : ℕ
   baseSignature : FieldSignature

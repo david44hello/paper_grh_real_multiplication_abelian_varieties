@@ -27,29 +27,40 @@ public import RMSatoTate.Defs.Core
 /-!
 # Paper-Specific Deduction Bridges (Section 2 & Theorem 3.4 Descent)
 
-Definitions for three paper-specific deduction bridges closing the remaining arithmetic
-identifications in Section 2 and Section 3.3:
+Definitions for three Section 2 and Section 3.3 deduction bridges discharging algebraic and
+analytic consequences of their supplied context hypotheses (first-return conjugacy and evaluation
+laws, expectation mean/factorization/Fubini laws, and abstract subquotient compatibility remain
+supplied inputs):
 
 1. **Bridge B1 (Proposition 2.1 — Ordered-Line Return & Simultaneous Eigenvalue Transport):**
-   Diagonalized quadratic CM field action (`DiagonalizedCMField`), `2 × 2` diagonal and
-   anti-diagonal matrices (`diag2`, `antiDiag2`), special-fibre centralizer dimension
-   saturation (`SpecialFibreCentralizerData`), and `MarkedCliffordTransportContext` linking
-   `MarkedRestrictionCrossing` + `CommutesWithGaloisEndo` + coset-lift transport directly
-   to `CliffordOrbitContext` (`hStepConj` and `hFirstReturnCMAgree`).
-2. **Bridge B2 (Theorem 2.2 Distinct-Band Independence & Corollary 2.3 Induced Orbit Law):**
-   - Left- and right-invariant `GroupHaarExpectation` on an arbitrary group `H` and
-     `IndependentBandProfileData`, deriving `ManyIntervalProfileContext.hSumOutcomeExpectExpand`
-     and `hLinZero` from `bandLen < Real.log 2`, pointwise distinct-band independence,
-     `U.fixedSubspace = ⊥`, and `2 d²` unitary frame invariance.
+   Two-function `G`-set action (`DiagonalizedCMField`; CM-field and injective-embedding
+   interpretations are external), `2 × 2` diagonal and anti-diagonal matrices (`diag2`,
+   `antiDiag2`), special-fibre centralizer dimension saturation (`SpecialFibreCentralizerData`,
+   where `M_sub` is a `ℚ`-subspace of dimension `2 * d_E`), and `MarkedCliffordTransportContext`
+   using supplied first-return conjugacy `hFirstReturnConj` (for `hStepConj`) and centralizer
+   saturation plus `CommutesWithGaloisEndo` coset-lift transport (for `hFirstReturnCMAgree`) to
+   construct `CliffordOrbitContext`.
+2. **Bridge B2 (Theorem 2.2 Distinct-Band Factorization & Corollary 2.3 Induced Orbit Law):**
+   - Normalized bi-invariant linear functional `GroupHaarExpectation` on an arbitrary group `H`
+     (no positivity, measure, or topology law; Haar integration is a realization, unlike
+     compact-group `haarK`) and `IndependentBandProfileData` (taking two-evaluation expectation
+     factorization, per-band mean, and Fubini interchange for `1 ≤ X`, plus integrability as
+     inputs), proving the displayed summed expected-correlation expansion for `1 ≤ X` with literal
+     zero linear contribution from `bandLen < Real.log 2`, `U.fixedSubspace = ⊥`, and `2 d²`
+     unitary frame invariance.
    - Explicit finite-index induced unitary matrix representation `inducedUnitaryRep` on `H`
-     and `InducedFieldOrbitBridgeData`, deriving `FieldPrimeContext.hInducedOrbit` directly
-     from `corollary_2_3_induced_orbit_trace_application` on actual local returns.
-3. **Bridge B3 (Theorem 3.4 — Finite-Extension Algebraic Descent):**
+     and `InducedFieldOrbitBridgeData` (taking finite support `supp` and arbitrary real weights
+     `prob`; nonnegativity/mass-one probability-law conditions are external), proving the
+     numerical orbit identity from those weights.
+3. **Bridge B3 (Theorem 3.4 — Finite-Extension Descent):**
    Explicit Frobenius induction `FrobIndSpace` / `frobIndAct` from a normal finite-index
    subgroup `B ⊴ K_D`, subquotient and finite-index Maschke complete reducibility, and
-   `FiniteExtensionDescentContext` constructing `Ind_space`, `actInd`, `emb`, `hEmbInj`,
-   `hEmbEquiv`, `hIndReductive`, and the descended completely reducible `K_D`- and
-   `Γ_D`-actions on `M_space`.
+   `FiniteExtensionDescentContext` (supplying coset surjectivity `hCosetSurj` and restriction
+   subquotient data on an abstract group `K_D`; the matrix-coefficient density implication
+   `hZariskiDense` is a separate theorem argument outside the record, and algebraic-group
+   interpretation of `K_D` is external) constructing `Ind_space`,
+   `actInd`, `emb`, `hEmbInj`, `hEmbEquiv`, `hIndReductive`, and the descended completely
+   reducible `K_D`- and `Γ_D`-actions on `M_space`.
 -/
 
 @[expose] public section
@@ -69,9 +80,10 @@ def diag2 (z₁ z₂ : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
 def antiDiag2 (w₁ w₂ : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, w₁; w₂, 0]
 
-/-- Quadratic CM field `C` diagonalized on a 2-dimensional plane via its two ordered complex
-embeddings `(λ₁, λ₂)`, with Galois action of `G` permuting the ordered embeddings according to
-the sign character `ε : G →* ℤˣ` and a separating element `c₀` (`λ₁ c₀ ≠ λ₂ c₀`). -/
+/-- Abstract `G`-set `C` with two functions `emb₁, emb₂ : C → ℂ` separated at one point `c₀`
+(`emb₁ c₀ ≠ emb₂ c₀`) and permuted by a sign character `ε : G →* ℤˣ` (in the arithmetic
+application, `C` specializes to a quadratic CM field and `(emb₁, emb₂)` to its ordered complex
+embeddings; neither a field structure nor injectivity is required by this record). -/
 structure DiagonalizedCMField (G C : Type*) [Group G] [MulAction G C] where
   ε : G →* ℤˣ
   emb₁ : C → ℂ
@@ -81,15 +93,17 @@ structure DiagonalizedCMField (G C : Type*) [Group G] [MulAction G C] where
   hAct₁ : ∀ (g : G) (c : C), emb₁ (g • c) = if ε g = 1 then emb₁ c else emb₂ c
   hAct₂ : ∀ (g : G) (c : C), emb₂ (g • c) = if ε g = 1 then emb₂ c else emb₁ c
 
-/-- Diagonal matrix embedding `c ↦ diag(emb₁(c), emb₂(c))` of the CM quadratic field. -/
+/-- Diagonal matrix map `c ↦ diag(emb₁(c), emb₂(c))` (representing the CM-field embedding in the
+arithmetic application). -/
 def DiagonalizedCMField.emb {G C : Type*} [Group G] [MulAction G C]
     (F : DiagonalizedCMField G C) (c : C) : Matrix (Fin 2) (Fin 2) ℂ :=
   diag2 (F.emb₁ c) (F.emb₂ c)
 
-/-- Special-fibre centralizer data for a returning Frobenius endomorphism commuting with the
-quadratic CM field `M` over a totally real field `E` of degree `d_E`: faithfulness after
-scalar extension `ℂ ⊗[ℚ] C_ret ↪ (Fin d_E → M₂(ℂ))` into Tate planes where every image
-commutes with the diagonalized CM generator `diag(z₁ k, z₂ k)` (`z₁ k ≠ z₂ k`). -/
+/-- Special-fibre centralizer dimension-saturation data: a finite-dimensional `ℚ`-vector space
+`C_ret` with a `ℚ`-subspace `M_sub ≤ C_ret` of dimension `2 * d_E` and an injective `ℂ`-linear
+map `tateRep : ℂ ⊗[ℚ] C_ret ↪ (Fin d_E → M₂(ℂ))` whose image commutes with `diag(z₁ k, z₂ k)`
+(`z₁ k ≠ z₂ k`) at every `k` (identifying `M_sub` with a quadratic CM field over a totally real
+field `E` of degree `d_E` is the arithmetic interpretation, external to this record). -/
 structure SpecialFibreCentralizerData where
   d_E : ℕ
   C_ret : Type
@@ -158,14 +172,15 @@ structure MarkedCliffordTransportContext (Place : Type) where
         orbitMatrixProd (fun y => (stepKUnit o v y : Matrix (Fin (nonCMDim o)) (Fin (nonCMDim o)) ℂ))
           (frobLabel v) ((orbitPart o v).resDeg y₀) y₀ *
         C₀.inv
-  /-- Special-fibre centralizer data on each CM coordinate `i : Fin signTorus.c`, whose
-  dimension-saturated subspace `(specCent i).M_sub` is the quadratic CM field. -/
+  /-- Special-fibre centralizer data on each coordinate `i : Fin signTorus.c`, whose
+  dimension-saturated `ℚ`-subspace `(specCent i).M_sub` carries a `DiagonalizedCMField` action
+  (quadratic CM field interpretation is external). -/
   specCent : Fin signTorus.c → SpecialFibreCentralizerData
   [instCMAct : ∀ i, MulAction signTorus.GD (specCent i).M_sub]
   cmDiag : ∀ i, DiagonalizedCMField signTorus.GD (specCent i).M_sub
   hCMEps : ∀ i, (cmDiag i).ε = signTorus.ε i
-  /-- Marked plane evaluations of the special-fibre centralizer `C_ret` on the H- and K-sides,
-  both agreeing with `(cmDiag i).emb` on the quadratic CM field `M_sub`. -/
+  /-- Marked plane evaluations of `C_ret` on the H- and K-sides, both agreeing with
+  `(cmDiag i).emb` on the `ℚ`-subspace `M_sub`. -/
   evalH : ∀ i : Fin signTorus.c, (specCent i).C_ret → Matrix (Fin 2) (Fin 2) ℂ
   evalK : ∀ i : Fin signTorus.c, (specCent i).C_ret → Matrix (Fin 2) (Fin 2) ℂ
   hEvalHOnM : ∀ (i : Fin signTorus.c) (c : (specCent i).M_sub), evalH i c.1 = (cmDiag i).emb c
@@ -217,10 +232,11 @@ attribute [instance] MarkedCliffordTransportContext.instDecMemStab
 attribute [instance] MarkedCliffordTransportContext.instCMAct
 attribute [instance] MarkedCliffordTransportContext.instDecTriv
 
-/-! ### Bridge B2(a): Theorem 2.2 Distinct-Band Independence -> `hSumOutcomeExpectExpand` -/
+/-! ### Bridge B2(a): Theorem 2.2 Distinct-Band Expectation Factorization -> `hSumOutcomeExpectExpand` -/
 
-/-- Normalized bi-invariant linear Haar expectation on an arbitrary (possibly infinite compact)
-group `H`. -/
+/-- Normalized bi-invariant linear functional on a supplied predicate `isInt : (H → ℝ) → Prop`
+for an arbitrary group `H` (no positivity, boundedness, topology, or measure law is enforced by
+this record; Haar integration on a compact group is an intended realization). -/
 structure GroupHaarExpectation (H : Type) [Group H] where
   isInt : (H → ℝ) → Prop
   haar : (H → ℝ) → ℝ
@@ -243,11 +259,15 @@ noncomputable def deltaPrefixDensity {H : Type*} [Group H] {d : ℕ}
   prefixRetainedDensity (bandStart bandLen t) eta (entrySignal U r s σ α t g) t -
     prefixRetainedDensity (bandStart bandLen t) eta 0 t
 
-/-- Independent-band random profile data on `(probSpace α X).Ω` with bi-invariant Haar
-expectation `haarH` on `H`. Supplies ONLY pointwise distinct-band independence
-(`⌊t₁/bandLen⌋₊ ≠ ⌊t₂/bandLen⌋₊`), per-band mean `prefixRetainedDensity`, and Fubini
-interchange, and DERIVES `ManyIntervalProfileContext.hSumOutcomeExpectExpand` and `hLinZero`
-for any arbitrary `frameBase : ℕ → H → H`. -/
+/-- Band-factorization observable data on `(probSpace α X).Ω` with normalized bi-invariant linear
+functional `haarH : GroupHaarExpectation H` (Haar integration is a realization; no positivity,
+measure, or topology law is required on `GroupHaarExpectation`). Supplies unconditional (`X`-free)
+`haarH.isInt` matrix-entry integrability together with `1 ≤ X` two-evaluation expectation
+factorization (`⌊t₁/bandLen⌋₊ ≠ ⌊t₂/bandLen⌋₊` on `[0, X]`), per-band mean `prefixRetainedDensity`
+on `[0, X]`, and Fubini interchange `hExpectOutcomeFubini`, and proves the displayed summed
+expected-correlation expansion for `1 ≤ X` with literal zero linear contribution for any
+`frameBase : ℕ → H → H` (a special case matching the expansion shape without filling an arbitrary
+`ManyIntervalProfileContext`). -/
 structure IndependentBandProfileData where
   isRetainedPrime : ℕ → Prop
   [instDecRetained : DecidablePred isRetainedPrime]
@@ -269,16 +289,15 @@ structure IndependentBandProfileData where
   haarH : GroupHaarExpectation H
   hIntEntryRe : ∀ r s : Fin d, haarH.isInt (fun g => (U.ρ g r s).re)
   hIntEntryIm : ∀ r s : Fin d, haarH.isInt (fun g => (U.ρ g r s).im)
-  /-- Random profile density `P(ω, t, g)` constructed independently on each band
-  `k = ⌊t / bandLen⌋₊`. -/
+  /-- Supplied observable `randDensity` indexed by `(α, X, r, s, σ, ω, t, g)`. -/
   randDensity : ∀ (α X : ℝ), Fin d → Fin d → Bool → (probSpace α X).Ω → ℝ → H → ℝ
-  /-- Per-band expected profile density on the cut interval `[0, X]` equals the prefix-retained
-  oscillating density (no requirement for `t > X`, where the cut profile vanishes). -/
+  /-- For `1 ≤ X` and `0 ≤ t ≤ X`, supplied expectation of `randDensity` equals
+  `prefixRetainedDensity` (no requirement for `X < 1` or beyond `[0, X]` is imposed by this record). -/
   hMeanDensity : ∀ α X r s σ t g, 1 ≤ X → 0 ≤ t → t ≤ X →
     (probSpace α X).expect (fun ω => randDensity α X r s σ ω t g) =
       prefixRetainedDensity (bandStart bandLen t) eta (entrySignal U r s σ α t g) t
-  /-- Pointwise independence across distinct bands `⌊t₁ / bandLen⌋₊ ≠ ⌊t₂ / bandLen⌋₊` on
-  the cut interval `[0, X]`. -/
+  /-- For `1 ≤ X` and `0 ≤ t₁, t₂ ≤ X`, supplied expectation factorization for two evaluations in
+  distinct bands `⌊t₁ / bandLen⌋₊ ≠ ⌊t₂ / bandLen⌋₊`. -/
   hDistinctBandIndep : ∀ α X r s σ t₁ t₂ g₁ g₂, 1 ≤ X →
     0 ≤ t₁ → t₁ ≤ X → 0 ≤ t₂ → t₂ ≤ X →
     ⌊t₁ / bandLen⌋₊ ≠ ⌊t₂ / bandLen⌋₊ →
@@ -286,7 +305,7 @@ structure IndependentBandProfileData where
       randDensity α X r s σ ω t₁ g₁ * randDensity α X r s σ ω t₂ g₂) =
     (probSpace α X).expect (fun ω => randDensity α X r s σ ω t₁ g₁) *
       (probSpace α X).expect (fun ω => randDensity α X r s σ ω t₂ g₂)
-  /-- Haar integrability of shifted matrix-entry products `(U g)_{rs} · (U (g h))_{rs}`. -/
+  /-- Integrability under `haarH.isInt` of shifted matrix-entry products `(U g)_{rs} · (U (g h))_{rs}`. -/
   hIntEntryProdReRe : ∀ (r s : Fin d) (h : H),
     haarH.isInt (fun g => (U.ρ g r s).re * (U.ρ (g * h) r s).re)
   hIntEntryProdReIm : ∀ (r s : Fin d) (h : H),
@@ -295,7 +314,7 @@ structure IndependentBandProfileData where
     haarH.isInt (fun g => (U.ρ g r s).im * (U.ρ (g * h) r s).re)
   hIntEntryProdImIm : ∀ (r s : Fin d) (h : H),
     haarH.isInt (fun g => (U.ρ g r s).im * (U.ρ (g * h) r s).im)
-  /-- Fubini interchange for the per-outcome lag-correlation functional `outcomeR` with the
+  /-- For `1 ≤ X`, Fubini interchange for the supplied observable `outcomeR` with the
   expectation `probSpace α X` (bringing `expect` inside the finite `(p, j, h)` sum, time
   integral `0..(X - l)`, and `haarH`). -/
   outcomeR : ∀ α X, Fin d → Fin d → Bool → (probSpace α X).Ω → ℝ
@@ -347,8 +366,9 @@ noncomputable def inducedBlockMatrix {H : Type*} [Group H]
       W.ρ ⟨(Quotient.out (e ia))⁻¹ * g * Quotient.out (e ib), h⟩ ra rb
     else 0
 
-/-- Local orbit-bijection bridge data linking actual local prime distributions `(supp, prob)`
-on `H` and finite-index `H_D ≤ H` to `FieldPrimeContext.hInducedOrbit`. -/
+/-- Local orbit-bijection bridge data with finite support `supp` and arbitrary real weights
+`prob` on `H` and finite-index `H_D ≤ H` (nonnegativity and unit-mass probability-law conditions
+are not enforced by this record), proving the numerical orbit identity from those weights. -/
 structure InducedFieldOrbitBridgeData where
   isRetainedPrime : ℕ → Prop
   [instDecRetained : DecidablePred isRetainedPrime]
@@ -390,7 +410,8 @@ attribute [instance] InducedFieldOrbitBridgeData.instFinQuot
 attribute [instance] InducedFieldOrbitBridgeData.instDecMem
 attribute [instance] InducedFieldOrbitBridgeData.instDecEqPlace
 
-/-- Actual expected local return trace `bD v j = E_p[tr W(h_v^j)]` at place `v` above `p`. -/
+/-- Weighted local return-trace sum `bD v j = ∑_{h ∈ supp p} prob p h * tr W(h_v^j)` at place
+`v` above `p` (probability-law expectation interpretation requires nonnegativity and mass one). -/
 noncomputable def InducedFieldOrbitBridgeData.bD (D : InducedFieldOrbitBridgeData)
     (v : D.Place) (j : ℕ) : ℂ :=
   ∑ h ∈ D.supp (D.ratPrime v),
@@ -420,15 +441,16 @@ def frobIndAct {K_D M : Type*} [Group K_D] [AddCommGroup M] [Module ℂ M]
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Finite-extension algebraic descent context (Theorem 3.4 proof):
-in the Theorem 3.4 application, `Γ_D` is the normalized double cover `Γ̃_D`, `Γ_L := B.comap ι`
-is its finite-index subgroup `Γ̃_L`, and `M_space` is the normalized dual `M^n`.
-Given a representation `(M_space, actΓD)` of `Γ_D` whose restriction to `Γ_L` (for a normal
-finite-index subgroup `B ⊴ K_D` with coinciding coset spaces `K_D = ι(Γ_D) · B`) is realized
-as a subquotient `U_sub / W_sub` of a completely reducible `B`-representation `(T_space, actT)`,
-together with matrix-coefficient Zariski density of `ι(Γ_D)` in `K_D` on `Ind_B^{K_D}(M)`,
-constructs `Ind_space`, `actInd`, `emb`, `actKD`, and proves `IsCompletelyReducible` for
-`actInd`, `actKD`, and `actΓD`. -/
+/-- Finite-extension descent context (Theorem 3.4 proof):
+takes abstract groups `Γ_D`, `K_D`, a normal finite-index subgroup `B ⊴ K_D` with coinciding
+coset spaces `K_D = ι(Γ_D) · B`, and a representation `(M_space, actΓD)` whose restriction to
+`B.comap ι` is realized as a subquotient `U_sub / W_sub` of a completely reducible
+`B`-representation `(T_space, actT)`. The matrix-coefficient density implication `hZariskiDense`
+is a separate theorem argument (outside this record) in `theorem_3_4_finite_extension_descent_bridge`,
+which together with this record constructs `Ind_space`, `actInd`, `emb`, and an abstract
+`K_D`-action `actKD` extending `actΓD`, proving `IsCompletelyReducible` for `actInd`, `actKD`, and
+`actΓD` (in the arithmetic application, `K_D` specializes to an algebraic group and `Γ_D` to the
+normalized double cover `Γ̃_D`; algebraicity is external to this record). -/
 structure FiniteExtensionDescentContext where
   Γ_D : Type
   [instGroupΓD : Group Γ_D]
@@ -446,7 +468,7 @@ structure FiniteExtensionDescentContext where
   actΓD : Γ_D → (M_space →ₗ[ℂ] M_space)
   hActΓDOne : ∀ x, actΓD 1 x = x
   hActΓDMul : ∀ g₁ g₂ x, actΓD (g₁ * g₂) x = actΓD g₁ (actΓD g₂ x)
-  /-- Completely reducible algebraic `B`-representation realizing `Res_{Γ_L} M` as a
+  /-- Completely reducible `B`-representation realizing `Res_{Γ_L} M` as a
   subquotient `U_sub / W_sub`. -/
   T_space : Type
   [instAddT : AddCommGroup T_space]

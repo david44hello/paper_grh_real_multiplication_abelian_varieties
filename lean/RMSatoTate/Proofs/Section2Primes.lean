@@ -985,7 +985,7 @@ theorem corollary_2_3_field_estimates (F : FieldPrimeContext) (S' : Finset F.Pla
     ⟨(hInd.2.2.2.2.sub (F.hDeletedLogLimit S').2).cexp, fun _ _ => Complex.exp_ne_zero _⟩
   exact ⟨hFejer0, hPow0, hLog0, hFejerS', hPowS'O, hPrimeS'O, hUnifS', hHolUnit⟩
 
-/-! ### Rev 13 Application: Expected-Cost Independent-Band Prefix-Retention Profile Construction (Theorem 2.2) -/
+/-! ### Application: Expected-Cost Band-Factorization Profile Construction (Theorem 2.2) -/
 
 private lemma unitary_frame_entry_sum_eq_trace {H : Type*} [Group H] {d : ℕ}
     (U : UnitaryMatrixRep H d) (g h : H) :
@@ -1132,7 +1132,7 @@ theorem theorem_2_2_many_interval_profile_application (M : ManyIntervalProfileCo
         have : (1 / M.bandLen + 1) * X = X / M.bandLen + X := by ring
         linarith
       linarith
-    -- Step 1: Per-(r, s, σ) expected area upper bound via ExpectationSpace + independence + covariance + submodular split
+    -- Step 1: Per-(r, s, σ) expected area upper bound via ExpectationSpace + band factorization + covariance + submodular split
     have hPerEntryExp : ∀ (r s : Fin M.d) (σ : Bool),
         E.expect (M.outcomeR α X r s σ) ≤
           M.baseMass X * M.baseMoment X +
@@ -1160,7 +1160,7 @@ theorem theorem_2_2_many_interval_profile_application (M : ManyIntervalProfileCo
         exact E.hExpectMono _ _ (M.hIntOutcomeR α X r s σ hX)
           (E.hIntAdd prodFn cutFn hIntProd hIntCut)
           (fun ω => M.hOutcomeAreaIneq α X r s σ ω hX)
-      -- Bound E.expect prodFn via distinct-band independence + same-band covariance ≤ C_m * C_M
+      -- Bound E.expect prodFn via distinct-band factorization + same-band covariance ≤ C_m * C_M
       have hMassMom : E.expect prodFn ≤ M.baseMass X * M.baseMoment X + (N : ℝ) * (M.C_m * M.C_M) := by
         rw [hProdEq, expectationSpace_expect_sum E Finset.univ _ (fun k₁ _ =>
           expectationSpace_isInt_sum E Finset.univ _ fun k₂ _ => M.hIntBandProd α X r s σ k₁ k₂ hX)]
@@ -1648,7 +1648,7 @@ theorem theorem_2_2_many_interval_profile_application (M : ManyIntervalProfileCo
   have hRest := M.hPartialSummation hLogSum
   exact ⟨hFejer, hPow, hRest.1, hRest.2.1, hRest.2.2⟩
 
-/-! ### Rev 10 Application: Finite-Index Induced Orbit Trace & Orthogonal Complement (Corollary 2.3) -/
+/-! ### Application: Finite-Index Induced Orbit Trace & Orthogonal Complement (Corollary 2.3) -/
 
 private lemma iterate_smul_coset {G : Type*} [Group G] {GD : Subgroup G}
     (h_p : G) (n : ℕ) (q : G ⧸ GD) :

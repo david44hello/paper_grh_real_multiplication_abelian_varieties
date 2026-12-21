@@ -30,17 +30,21 @@ Genuine Mathlib `ℂ`-analytic definitions and named external-input structures f
   `b p j := E_p Tr U(h_p^j)`, and an ACTUAL `SubmodularCost Profile` lattice.
 - Corollary 2.3 with `hInducedOrbit` restricted to retained rational primes `p` and `1 ≤ m`.
 - Theorem 3.4 with a finite-dimensional equivariant embedding `emb : M_space ↪ Ind_space`
-  whose fixed-subspace finrank AND local Frobenius operator power traces (`frobActM`) match
+  whose fixed-subspace finrank AND local Frobenius operator power traces (`frobElemM`) match
   `expectedInvDim` and `clifford.traceK`, proving `IsCompletelyReducible actM` and constructing
   `continuedL` on `Re u > 1 / 2` from agreement ONLY on `Re u > 1`.
-- Theorem 3.5 on an ACTUAL compact topological group `K` with a normalized, left-translation-invariant
-  `ℂ`-linear Haar expectation `haarK : C(K, ℂ) →ₗ[ℂ] ℂ`, a dense family of characters
-  `charK : CharIdx → C(K, ℂ)` (`hCharDense`), and ALL-CHARACTER Corollary 2.3 comparisons
-  on ONE fixed sample sequence `samples x` — deriving unconditional equidistribution for
-  EVERY continuous class function `f : C(K, ℂ)` AND EVERY continuous pushforward `f : C(G', ℂ)`
-  without any convergent-approximant premise!
+- Theorem 3.5 on a compact topological group `K` with a normalized, left-translation-invariant
+  `ℂ`-linear Haar expectation `haarK : C(K, ℂ) →ₗ[ℂ] ℂ`, a family of continuous class functions
+  `charK : CharIdx → C(K, ℂ)` whose complex linear span is uniformly dense in continuous class
+  functions (`hCharDense`; not required by the record to be genuine characters), auxiliary
+  indicator-expansion functions `χ i` on `Q`, and Corollary 2.3 comparisons
+  on one fixed sample sequence `samples x` — deriving conditional Haar equidistribution for
+  every continuous class function `f : C(K, ℂ)` when `C` is nonempty, and pushforward along
+  a continuous surjective compact-group homomorphism `φ : K →* G'` (identifying geometric forms
+  with such compact quotients is external).
 - Theorem 3.6 instantiating Theorem 3.4 at weight `2j`.
-- Theorem 4.1 with `BrauerProductData` on `Gal(H' / F)` binding `fieldK b := fixedField (subJ b)`,
+- Theorem 4.1 with `BrauerProductData` on an abstract finite group `GalH'` with `fixedField` laws
+  (Galois interpretation is external) binding `fieldK b := fixedField (subJ b)`,
   canonical `LinearMap.trace ℂ R.V_tau` and induced characters, strict `D = F` field ID +
   signature binding, ordinary `ζ_F` Hadamard + `Γ_F`, open-strip ERH, local factor ratio
   ONLY on `Re u > 1`, and entire `toMeromorphicNFOn` continued quotient.
@@ -302,7 +306,7 @@ noncomputable def FieldPrimeContext.placeLogEulerPartial (F : FieldPrimeContext)
           F.bD v j * (((p ^ F.resDeg v : ℕ) : ℂ) ^ (-((j : ℂ) * s))) / (j : ℂ)
         else 0
 
-/-! ### Section 3.3: Pure tensor comparison (Theorem 3.4) and All-Character Joint Sato--Tate (Theorem 3.5) -/
+/-! ### Section 3.3: Pure tensor comparison (Theorem 3.4) and Joint Sato--Tate (Theorem 3.5) -/
 
 def linearFixedSubspace {G V : Type*} [AddCommGroup V] [Module ℂ V]
     (act : G → (V →ₗ[ℂ] V)) : Submodule ℂ V where
@@ -372,15 +376,18 @@ noncomputable def PureTensorComparisonContext.continuedL
 def IsClassFunction {K : Type*} [Group K] (f : K → ℂ) : Prop :=
   ∀ g k : K, f (g * k * g⁻¹) = f k
 
-/-- All-character Joint Sato--Tate context (Theorem 3.5, `cmp:joint`) on ONE fixed compact
-topological group `K`, finite discrete Galois quotient `Q`, conjugation-invariant `C : Finset Q`,
-normalized left-translation-invariant Haar expectation `haarK : C(K, ℂ) →ₗ[ℂ] ℂ`, and ONE
-fixed sample sequence `samples x`:
-supplies the Corollary 2.3 comparison `hAllCharSum` for EVERY character `charK j` in a
-uniformly dense family of continuous CLASS functions (`hCharClass`, `hCharDense`, Peter--Weyl)
-on that SAME fixed sample sequence, PROVES quantitative `O(√x log(2x))` bounds for every
-character, AND PROVES unconditional conditional Haar equidistribution for EVERY continuous
-class function `f : C(K, ℂ)`! -/
+/-- Joint Sato--Tate context (Theorem 3.5, `cmp:joint`) on ONE fixed compact topological group `K`,
+abstract finite discrete quotient `Q` (with Galois interpretation external), conjugation-invariant
+`C : Finset Q` with auxiliary indicator-expansion functions `χ i : Q → ℂ`, normalized
+left-translation-invariant Haar expectation `haarK : C(K, ℂ) →ₗ[ℂ] ℂ`, and ONE fixed sample
+sequence `samples x`:
+supplies the Corollary 2.3 comparison `hAllCharSum` for each function `charK j` in a family of
+continuous class functions whose complex linear span is uniformly dense in continuous class
+functions (`hCharClass`, `hCharDense`; not required by the record to be genuine characters) on that
+same fixed sample sequence, proves quantitative `O(√x log(2x))` discrepancy bounds (after
+subtracting the Haar main term) for finite linear combinations of `charK j` and count
+`piDC - muC * piD`, and proves conditional Haar equidistribution for every continuous class
+function `f : C(K, ℂ)` when the conditioning class `C` is nonempty (given the typed inputs). -/
 structure JointSatoTateContext where
   scope : MarkedFamilyScope
   K : Type
@@ -416,9 +423,9 @@ structure JointSatoTateContext where
   [instDecEqSample : DecidableEq Sample]
   samples : ℝ → Finset Sample
   frobK : Sample → K
-  /-- Dense family of continuous class functions / characters on `K` (Peter--Weyl density
-  `hCharDense` in continuous class functions), with Corollary 2.3 prime-sum comparisons on
-  the SAME fixed `samples` and `haarK` for EVERY character! -/
+  /-- Family of continuous class functions on `K` whose complex linear span is uniformly dense in
+  continuous class functions (`hCharDense`; not required by the record to be characters), with
+  Corollary 2.3 prime-sum comparisons on the SAME fixed `samples` and `haarK` for each `j` and `i`. -/
   CharIdx : Type
   charK : CharIdx → C(K, ℂ)
   hCharClass : ∀ j : CharIdx, IsClassFunction (charK j)
@@ -475,10 +482,10 @@ noncomputable def JointSatoTateContext.haarIntegral (J : JointSatoTateContext)
     (f : C(J.K, ℂ)) : ℂ :=
   J.haarK (J.indicatorCont * f)
 
-/-- Genuine continuous sampled pushforward context for products, powers, and geometrically
-isogenous forms (last paragraph of Theorem 3.5): a continuous surjective homomorphism
-`φ : base.K →* G'` onto compact `G'` transfers equidistribution unconditionally to EVERY
-continuous class function `f : C(G', ℂ)`. -/
+/-- Continuous sampled pushforward context along a continuous surjective homomorphism
+`φ : base.K →* G'` onto a compact group `G'`: transfers conditional Haar equidistribution
+(when `base.C` is nonempty) to every continuous class function `f : C(G', ℂ)` (identifying
+products, powers, and geometrically isogenous forms with `φ` is external). -/
 structure FormPushforwardContext where
   base : JointSatoTateContext
   G' : Type

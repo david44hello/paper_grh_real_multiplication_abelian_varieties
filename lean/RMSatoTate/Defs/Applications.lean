@@ -35,43 +35,49 @@ This module formalizes the paper-level applications connecting the general reduc
 `RMSatoTate.Defs.Core` and `RMSatoTate.Defs.Analytic` directly to each other and to the
 paper's cited outside inputs:
 
-1. **Section 2.2 (`ExpectationSpace`, `ManyIntervalProfileContext`):** Expected-cost,
-   independent-band, random-prefix-retained multi-interval profile construction across
-   `⌊X / bandLen⌋₊ + 1` short bands of length `bandLen < log 2` over a general positive
-   normalized linear expectation space (admitting continuous random prefix draws and
-   outcome-dependent cuts): combines per-outcome `(pr:area)`, per-outcome submodular
-   partition splitting (`(pr:split)`), per-band expected base-profile cost
-   (Theorem 2.2 proof, Section 2), distinct-band independence with same-band exponential-cancellation
-   covariance `O(X)`, independent prefix survival (`4 e^{-T/2} · (e^{-(t-T)/2}/2)`), and the
-   full `2 d²` Re/Im entry-sum expansion (summed before replacing Haar integration by a frame)
-   collapsing via complex unitary trace equality before modulation to `(canonicalFejerRamp ...).re`,
-   deriving all five Theorem 2.2 conclusions.
+1. **Section 2.2 (`ExpectationSpace`, `ManyIntervalProfileContext`):** Indexed-band expected-cost
+   multi-interval deduction across `⌊X / bandLen⌋₊ + 1` band indices (`bandLen < log 2`) over a
+   positive normalized linear expectation space: combines unconditional band mass/moment
+   nonnegativity with supplied `1 ≤ X` per-outcome area bounds, submodular lattice splitting on
+   pairwise-bottom-meet `cutSlot` families, `1 ≤ X` per-band expected cost bounds and exponential
+   envelopes, `1 ≤ X` distinct-band mass–moment expectation factorization (`hBandIndep`) with
+   same-band `O(X)` covariance, `1 ≤ X` baseline functions/mean identities, zero linear term, and
+   summed expansion (prefix draws, actual interval cuts, and full independence are external
+   realizations), using the complex entry-sum trace identity to obtain the summed quadratic term
+   `(eta / 2)^2 * (M.fejerRamp α X).re` and derive the five Theorem 2.2 conclusions.
 2. **Corollary 2.3 (`inducedFrobTrace`, `CosetOrbitPartition`, `fixedOrthComplement`):**
    Works for an arbitrary (possibly infinite compact) ambient group `G` with `[Finite (G ⧸ GD)]`.
-3. **Lemma 3.2 (`MonodromyImageAndTorusContext`):** Acyclic (upstream of Theorem 3.4):
-   derives `Sym^4` pole order at `u = 1` directly from Corollary 2.3 (`FieldPrimeContext`)
-   on the measured `Sym^4` complement and its Euler-product factorization on `Re u > 1`,
-   eliminates finite and `N(T)` subgroups of `SU(2)`, and proves `annMeasured n ↔ resT n = 0`
-   in the paper's exact direction.
-4. **Theorem 3.5 (`AllRepJointSatoTateContext`):** Uses Peter--Weyl exact finite decomposition
-   for EVERY continuous finite-dimensional unitary representation `U` and DERIVES the
-   pointwise trace-minus-invariant identity AND `hAllCharSum` / `hTrivFieldSum` from actual
-   `PureTensorComparisonContext` instances (`repComp j i`, `trivComp i`) via Theorem 3.4
-   (`clifford_orbit_power_trace_match` + `hComplementTrace`).
-5. **Theorem 3.6 (`LabeledCopyDescentContext`):** Unifies the graded `ℚ`-algebra cohomology
-   ring `A` (`H d ≤ A`, central Lefschetz `(1,1)` divisor classes) with the `IsogenyGaloisDescent`
-   data on the SAME object: DERIVES `hAltToLefschetz` via innermost-arc induction on
-   `cupTensor`, proves `AlgY (2 * j) = ⊤` and `rationalCycleSubspace = tateSubspace`, and
-   proves `finrank_K (rationalCycleSubspace ⊗_ℚ K) = finrank_ℚ tateSubspace`.
+3. **Lemma 3.2 (`MonodromyImageAndTorusContext`):** Acyclic (upstream of Theorem 3.4): takes
+   `hInfinite` excluding `.finiteGroup` as input, combines the exponential unit from the induced
+   prime estimates with separately supplied meromorphy, Euler, simple zeta pole and
+   nonnegative-order laws plus `hNormalizerModel` on the `.insideNormalizerOfTorus` branch to
+   force `cls i = .fullSU2`, and proves `annMeasured n ↔ resT n = 0` (subgroup, `Sym^4`, and
+   cuspidality interpretations are external).
+4. **Theorem 3.5 (`AllRepJointSatoTateContext`):** Uses supplied exact finite `ℕ`-linear
+   decomposition (`hExactDecomp`) for EVERY finite-dimensional unitary representation `U` with
+   continuous trace and uniform density of the complex linear span of `irredChar` (not requiring
+   `irredChar` or `χ` to be irreducible or genuine characters), and DERIVES the pointwise
+   complement identities AND `hAllCharSum` / `hTrivFieldSum` from `PureTensorComparisonContext`
+   instances (`repComp j i`, `trivComp i`) via Clifford trace and rank identities plus
+   `hComplementTrace`.
+5. **Theorem 3.6 (`LabeledCopyDescentContext`):** Unifies an abstract associative `ℚ`-algebra `A`
+   (finite-dimensional submodules `H d ≤ A` closed under multiplication, `1 ∈ H 0`, central
+   `deg2Lefschetz ≤ H 2`; ambient grading and cohomology interpretations are external) with
+   descent data on ONE object: derives the alternating-product conclusion via innermost-arc
+   induction on `cupTensor`, proves `AlgY (2 * j) = ⊤` and `rationalCycleSubspace = tateSubspace`,
+   and proves `finrank_K (rationalCycleSubspace ⊗_ℚ K) = finrank_ℚ tateSubspace`.
 6. **Remark 4.2 (`sl2DiagInvSubspace`, `sl2ProdInvSubspace`):** Derives `connectedPairingDim`
    directly from the Lie algebra `sl₂` and `sl₂ × sl₂` actions on `Sym^m(ℂ²) ⊗ Sym^n(ℂ²)`.
 7. **Lemma 4.3 & Theorem 4.1 (`CommonCMFieldConstruction`, `BrauerComplementTransferContext`):**
-   Constructs `H' = Y · B^{nor}` containing both `P` and `B^{nor}`, binds `brauer` to that
-   same construction, accounts for the omitted-Euler-factor unit `R_S` in both original and
-   dual ratios, derives the Fejér ramp bound directly from Corollary 2.3 (NO `hCor23RampBound`
-   premise!), proves the general termwise Fejér--Laplace transform for arbitrary real-multiplication
-   coefficients, and specializes the FULL 12-conjunct `theorem_4_1_completed_grh` directly onto
-   this unified context.
+   Takes supplied abstract overfield identifiers/operations (`cmLift`, `normalClosure`,
+   `compositum`) and equations for `Y` and `H' = compositum Y fieldB_nor` containing both `P` and
+   `B^{nor}`, binds `brauer` to that same construction, combines the supplied holomorphic units
+   `R_S`, `Γ_F`, `q_loc`, and `q_loc_dual` into the original and dual ratios
+   `q = q_loc * (R_S / Γ_F)^e` and `q_dual = q_loc_dual * (R_S / Γ_F)^e` (with their
+   omitted-place, bad-place, and archimedean factor interpretations external to the record),
+   derives the Fejér ramp bound directly from Corollary 2.3 (NO `hCor23RampBound` premise!),
+   proves the general termwise Fejér--Laplace transform for arbitrary coefficients, and
+   specializes the FULL 12-conjunct `theorem_4_1_completed_grh` directly onto this unified context.
 -/
 
 @[expose] public section
@@ -81,7 +87,7 @@ open Filter MeasureTheory Set
 
 namespace RMSatoTate.Defs
 
-/-! ### 1. Section 2.2: Expected-Cost Independent-Band Prefix-Retention Profile Application -/
+/-! ### 1. Section 2.2: Indexed-Band Expected-Cost Profile Application -/
 
 /-- Oscillating real or imaginary matrix-entry signal `Re(e^{-i α t} U(g)_{r, s})`
 (`isIm = false`) or `Im(e^{-i α t} U(g)_{r, s})` (`isIm = true`). -/
@@ -90,20 +96,19 @@ noncomputable def entrySignal {H : Type*} [Group H] {d : ℕ} (U : UnitaryMatrix
   let z : ℂ := Complex.exp (-((α : ℂ) * Complex.I) * (t : ℂ)) * U.ρ g r s
   if isIm then z.im else z.re
 
-/-- Left endpoint `T_k = k * bandLen` of the short band containing `t ≥ 0`. -/
+/-- Band-index floor expression `(⌊t / bandLen⌋₊ : ℝ) * bandLen` (the left endpoint of the band
+of length `bandLen` containing `t` when `0 < bandLen` and `0 ≤ t`). -/
 noncomputable def bandStart (bandLen t : ℝ) : ℝ :=
   (⌊t / bandLen⌋₊ : ℝ) * bandLen
 
-/-- Mean profile density on band `[T, T + bandLen)` at time `t` obtained by multiplying the
-local affine-mixture mean `4 e^{-T/2} (1/2 + (η/4) a)` by the independent random-prefix
-survival probability `e^{-(t - T)/2} / 2`, which simplifies identically to
-`e^{-t/2} (1 + (η/2) a)`. -/
+/-- Explicit scalar density formula `(4 * exp (-T / 2)) * (exp (-(t - T) / 2) / 2) * (1 / 2 + (η / 4) * a)`,
+simplifying algebraically to `exp (-t / 2) * (1 + (η / 2) * a)` (interpretation via affine-mixture
+mean and independent random-prefix survival probability is external). -/
 noncomputable def prefixRetainedDensity (T η a t : ℝ) : ℝ :=
   (4 * Real.exp (-T / 2)) * (Real.exp (-(t - T) / 2) / 2) * (1 / 2 + (η / 4) * a)
 
-/-- Positive normalized linear expectation on a predicate of integrable real observables over
-an arbitrary (possibly continuous/uncountable) probability space `Ω`, covering continuous
-random-prefix draws and affine-level mixtures directly (as well as finite laws). -/
+/-- Positive normalized linear expectation on a predicate `isInt` of real functions on an
+arbitrary type `Ω` (abstracting both finite laws and continuous probability spaces). -/
 structure ExpectationSpace where
   Ω : Type
   isInt : (Ω → ℝ) → Prop
@@ -118,21 +123,18 @@ structure ExpectationSpace where
     expect (fun ω => c * f ω) = c * expect f
   hExpectMono : ∀ f g, isInt f → isInt g → (∀ ω, f ω ≤ g ω) → expect f ≤ expect g
 
-/-- Expected-cost, independent-band, random-prefix-retained multi-interval profile context
-(Section 2.2):
-- Partitions `(0, X)` into `⌊X / bandLen⌋₊ + 1` consecutive short bands of length
-  `0 < bandLen < log 2` so every prime-power lag `j log p ≥ log 2` joins distinct bands.
-- Uses a general `ExpectationSpace` `probSpace α X` (admitting continuous random-prefix
-  survival `e^{-(t-T)/2}/2` and outcome-dependent subinterval cuts) with per-band **expected**
-  base-profile cost `≤ C_base` (not uniform per outcome) and expected slot cost
-  `≤ C_slot log(2 + |α|)`.
-- Applies per-outcome `(pr:area)` and per-outcome submodular splitting `(pr:split)` for each
-  `(r, s, σ)`, derives the `O(X)` same-band covariance bound via distinct-band independence
-  and exponential envelopes `C_m e^{-T_k/2}`, `C_M e^{T_k/2}`, and sums over all `2 d²`
-  real/imaginary entries on BOTH sides before evaluating at any frame `frameBase p h` (since
-  only the full `2 d²` sum is frame-independent by unitarity!), collapsing via phase
-  cancellation and complex unitary trace equality before modulation into
-  `(canonicalFejerRamp ...).re` to derive all five conclusions of Theorem 2.2. -/
+/-- Indexed-band expected-cost multi-interval deduction context (Section 2.2):
+- Uses `⌊X / bandLen⌋₊ + 1` band indices (`0 < bandLen < log 2`).
+- Takes a positive normalized linear `ExpectationSpace` `probSpace α X`, supplied indexed lattice
+  elements `bandProfile` / pairwise-bottom-meet `cutSlot` (interval cuts and prefix draws are
+  external realizations), and — for `1 ≤ X` — per-band expected cost bounds, exponential
+  envelopes, supplied `hBandIndep` factoring one mass–moment expectation across distinct bands,
+  supplied baseline functions/mean equations/scalar estimate, supplied per-outcome area
+  inequality, zero linear term, and supplied summed expansion.
+- Combines submodular splitting, `O(X)` same-band covariance, the complex unitary entry-sum
+  identity `∑ r s, star (U.ρ g r s) * U.ρ (g * h) r s = tr (U.ρ h)`, and the paired `2 d²`
+  real/imaginary summed quadratic term `(eta / 2)^2 * (M.fejerRamp α X).re` to derive all five
+  conclusions of Theorem 2.2. -/
 structure ManyIntervalProfileContext where
   isRetainedPrime : ℕ → Prop
   [instDecRetained : DecidablePred isRetainedPrime]
@@ -145,43 +147,44 @@ structure ManyIntervalProfileContext where
   prob : ℕ → H → ℝ
   hProbNonneg : ∀ p h, 0 ≤ prob p h
   hProbSum : ∀ p, (∑ h ∈ supp p, prob p h) = 1
-  /-- Local affine-test amplitude `η > 0`; independent prefix retention yields effective
-  amplitude `ε = η / 2`. -/
+  /-- Positive amplitude parameter `η > 0`; the summed quadratic identity carries factor
+  `(η / 2)^2` (motivated by local affine-test amplitude and prefix retention). -/
   eta : ℝ
   hEtaPos : 0 < eta
-  /-- Short band length `0 < bandLen < log 2` forcing every lag `j log p ≥ log 2` across
-  distinct bands. -/
+  /-- Positive band-length parameter `0 < bandLen < log 2` indexing `⌊X / bandLen⌋₊ + 1`
+  bands and `bandStart`. -/
   bandLen : ℝ
   hBandLenPos : 0 < bandLen
   hBandLenLtLog2 : bandLen < Real.log 2
-  /-- Positive normalized linear expectation space `(Ω, isInt, expect)` at `(α, X)` for the
-  independent-band affine-test and continuous random-prefix draws. -/
+  /-- Supplied positive normalized linear `ExpectationSpace` `probSpace α X` indexed by `(α, X)`. -/
   probSpace : ℝ → ℝ → ExpectationSpace
-  /-- Distributive lattice of profiles with submodular cost. -/
+  /-- Distributive lattice `Profile` with supplied `SubmodularCost` `submod`. -/
   Profile : Type
   [instDistLat : DistribLattice Profile]
   [instOrderBot : OrderBot Profile]
   submod : SubmodularCost Profile
-  /-- Per-band random profile draw for each `(r, s, σ)` (`false` = Re, `true` = Im), band
-  `k : Fin (⌊X / bandLen⌋₊ + 1)`, and outcome `ω`. -/
+  /-- Supplied lattice element `bandProfile α X r s σ k ω` for each `(r, s, σ)` (`false` = Re,
+  `true` = Im), band index `k : Fin (⌊X / bandLen⌋₊ + 1)`, and `ω : (probSpace α X).Ω`. -/
   bandProfile : ∀ α X, Fin d → Fin d → Bool → Fin (⌊X / bandLen⌋₊ + 1) →
     (probSpace α X).Ω → Profile
-  /-- Outcome-dependent finite refinement of band `k` into pairwise disjoint subinterval slots
-  (phase cuts, random prefix cut at outcome `ω`, and cutoff at `X`). -/
+  /-- Outcome-dependent finite family of lattice elements `cutSlot` with pairwise bottom meets
+  (`hCutSlotDisj`; intended realization as subinterval phase, prefix, and cutoff refinements is
+  external to this record). -/
   numCuts : ∀ α X, Fin d → Fin d → Bool → Fin (⌊X / bandLen⌋₊ + 1) → (probSpace α X).Ω → ℕ
   cutSlot : ∀ α X r s σ (k : Fin (⌊X / bandLen⌋₊ + 1)) (ω : (probSpace α X).Ω),
     Fin (numCuts α X r s σ k ω) → Profile
   hCutSlotDisj : ∀ α X r s σ k ω,
     Pairwise (fun i j => cutSlot α X r s σ k ω i ⊓ cutSlot α X r s σ k ω j = ⊥)
-  /-- Per-band EXPECTED base-profile cost bound (expected over `probSpace α X`, not uniform
-  per outcome). -/
+  /-- Per-band EXPECTED base-profile cost bound for `1 ≤ X` (expected over `probSpace α X`, not
+  uniform per outcome). -/
   C_base : ℝ
   hBaseNonneg : 0 ≤ C_base
   hIntBandBaseCost : ∀ α X r s σ (k : Fin (⌊X / bandLen⌋₊ + 1)), 1 ≤ X →
     (probSpace α X).isInt (fun ω => submod.cost (bandProfile α X r s σ k ω))
   hBandBaseExpCost : ∀ α X r s σ (k : Fin (⌊X / bandLen⌋₊ + 1)), 1 ≤ X →
     (probSpace α X).expect (fun ω => submod.cost (bandProfile α X r s σ k ω)) ≤ C_base
-  /-- Per-band expected subinterval slot cost sum bound and integrability of cut costs. -/
+  /-- Supplied constant `C_slot ≥ 0` bounding, for `1 ≤ X`, the per-band expected sum of
+  `submod.cost (cutSlot ... j)` by `C_slot * log (2 + |α|)`, with integrability hypotheses for `1 ≤ X`. -/
   C_slot : ℝ
   hSlotNonneg : 0 ≤ C_slot
   hIntBandSlotsCost : ∀ α X r s σ (k : Fin (⌊X / bandLen⌋₊ + 1)), 1 ≤ X →
@@ -195,8 +198,9 @@ structure ManyIntervalProfileContext where
     (probSpace α X).expect (fun ω =>
       ∑ j : Fin (numCuts α X r s σ k ω), submod.cost (cutSlot α X r s σ k ω j)) ≤
       C_slot * Real.log (2 + |α|)
-  /-- Per-band nonnegative random mass and moment with exponential envelopes
-  `C_m e^{-T_k/2}` and `C_M e^{T_k/2}`. -/
+  /-- Per-band nonnegative supplied functions `bandMass` and `bandMoment` (nonnegative for all
+  `X`; integrability and exponential envelopes `C_m e^{-T_k/2}` and `C_M e^{T_k/2}` hold for
+  `1 ≤ X`). -/
   bandMass : ∀ α X, Fin d → Fin d → Bool → Fin (⌊X / bandLen⌋₊ + 1) →
     (probSpace α X).Ω → ℝ
   bandMoment : ∀ α X, Fin d → Fin d → Bool → Fin (⌊X / bandLen⌋₊ + 1) →
@@ -217,28 +221,32 @@ structure ManyIntervalProfileContext where
     bandMass α X r s σ k ω ≤ C_m * Real.exp (-((k : ℝ) * bandLen) / 2)
   hBandMomentBound : ∀ α X r s σ (k : Fin (⌊X / bandLen⌋₊ + 1)) ω, 1 ≤ X →
     bandMoment α X r s σ k ω ≤ C_M * Real.exp (((k : ℝ) * bandLen) / 2)
-  /-- Independence across distinct bands `k₁ ≠ k₂`: the expected product of band `k₁` mass
-  and band `k₂` moment factors. -/
+  /-- For `1 ≤ X`, supplied mass–moment expectation factorization across distinct band indices
+  `k₁ ≠ k₂` (full independence is not required by this record). -/
   hBandIndep : ∀ α X r s σ (k₁ k₂ : Fin (⌊X / bandLen⌋₊ + 1)), 1 ≤ X → k₁ ≠ k₂ →
     (probSpace α X).expect (fun ω => bandMass α X r s σ k₁ ω * bandMoment α X r s σ k₂ ω) =
       (probSpace α X).expect (fun ω => bandMass α X r s σ k₁ ω) *
         (probSpace α X).expect (fun ω => bandMoment α X r s σ k₂ ω)
-  /-- Baseline scalar profile `P_0 = 1_{(0,X)} e^{-t/2}` mass, moment, and correlation,
-  satisfying the scalar rectangle estimate `m(P_0) M(P_0) - R(P_0) ≤ C_scalar * X`. -/
+  /-- Supplied scalar baseline functions `baseMass`, `baseMoment`, `baseR0` satisfying
+  `hScalarRect` for `1 ≤ X` and mean identities `hMeanMassEq` / `hMeanMomentEq` for `1 ≤ X`
+  (realizing them as mass, moment, and correlation of `P_0 = 1_{(0,X)} e^{-t/2}` is an intended
+  specialization, external to this record). -/
   baseMass : ℝ → ℝ
   baseMoment : ℝ → ℝ
   baseR0 : ℝ → ℝ
   C_scalar : ℝ
   hScalarNonneg : 0 ≤ C_scalar
   hScalarRect : ∀ X, 1 ≤ X → baseMass X * baseMoment X - baseR0 X ≤ C_scalar * X
-  /-- Mean mass and moment equal the baseline `m(P_0)` and `M(P_0)` under `U^H = 0`. -/
+  /-- For `1 ≤ X`, supplied mean identities equating the summed expected `bandMass` and
+  `bandMoment` to `baseMass X` and `baseMoment X` under `U.fixedSubspace = ⊥`. -/
   hMeanMassEq : U.fixedSubspace = ⊥ → ∀ α X r s σ, 1 ≤ X →
     (∑ k : Fin (⌊X / bandLen⌋₊ + 1),
       (probSpace α X).expect (fun ω => bandMass α X r s σ k ω)) = baseMass X
   hMeanMomentEq : U.fixedSubspace = ⊥ → ∀ α X r s σ, 1 ≤ X →
     (∑ k : Fin (⌊X / bandLen⌋₊ + 1),
       (probSpace α X).expect (fun ω => bandMoment α X r s σ k ω)) = baseMoment X
-  /-- Per-outcome forward-shift lag correlation satisfying the per-outcome area inequality. -/
+  /-- Supplied real observable `outcomeR α X r s σ` with integrability `hIntOutcomeR` and
+  pointwise upper bound `hOutcomeAreaIneq` for `1 ≤ X`. -/
   outcomeR : ∀ α X, Fin d → Fin d → Bool → (probSpace α X).Ω → ℝ
   hIntOutcomeR : ∀ α X r s σ, 1 ≤ X → (probSpace α X).isInt (outcomeR α X r s σ)
   hOutcomeAreaIneq : ∀ α X r s σ ω, 1 ≤ X →
@@ -249,15 +257,14 @@ structure ManyIntervalProfileContext where
         submod.cost (bandProfile α X r s σ k ω ⊓ cutSlot α X r s σ k ω j)
   /-- Arbitrary frame base element `frameBase p h ∈ H` for the frame-independent `2 d²` sum. -/
   frameBase : ℕ → H → H
-  /-- Linear cross-term between the baseline `P_0` and oscillating perturbation `A`
-  (vanishes under `U^H = 0`). -/
+  /-- Supplied real function `profileLin α X r s σ` appearing in `hSumOutcomeExpectExpand`
+  and vanishing for `1 ≤ X` under `U.fixedSubspace = ⊥` via `hLinZero`. -/
   profileLin : ℝ → ℝ → Fin d → Fin d → Bool → ℝ
   hLinZero : U.fixedSubspace = ⊥ → ∀ α X r s σ, 1 ≤ X → profileLin α X r s σ = 0
-  /-- Because `bandLen < log 2`, every lag `l = j log p ≥ log 2` joins distinct independent
-  bands; summing over all `2 d²` real/imaginary matrix entries `(r, s, σ)` makes the Haar
-  average over `H` frame-independent by unitarity, so the summed expected correlation equals
-  `2 d²` times `baseR0 X` plus the linear term (vanishing under `U^H = 0`) plus the summed
-  prefix-retained quadratic correlation at any frame `frameBase p h`. -/
+  /-- For `1 ≤ X`, supplied summed expected-correlation expansion at an arbitrary `frameBase p h` (intended
+  realization via distinct-band expectation factorization and unitary trace averaging is external
+  to this record; the paired `2 d²` real/imaginary sum yields the real part of the phase-modulated
+  trace at each fixed lag before weighting, giving `(eta / 2)^2 * (M.fejerRamp α X).re`). -/
   hSumOutcomeExpectExpand : ∀ α X, 1 ≤ X →
     (∑ r : Fin d, ∑ s : Fin d, ∑ σ : Bool, (probSpace α X).expect (outcomeR α X r s σ)) =
       (2 * (d : ℝ) ^ 2) * baseR0 X +
@@ -446,54 +453,65 @@ noncomputable def CosetOrbitPartition.frobReturn {G : Type*} [Group G]
     (P : CosetOrbitPartition G GD h_p) (y : G ⧸ GD) : GD :=
   ⟨(Quotient.out y)⁻¹ * h_p ^ (P.resDeg y) * Quotient.out y, P.frobReturn_mem y⟩
 
-/-! ### 3. Lemma 3.2: `SU(2)` Elimination via Acyclic Cor. 2.3 `Sym^4` Pole Order & Paper-Direction Torus -/
+/-! ### 3. Lemma 3.2: `SU(2)` Elimination via Acyclic Induced Prime Estimates & Paper-Direction Torus -/
 
-/-- Closed-subgroup trichotomy for a compact subgroup `K_i ≤ SU(2)`. -/
+/-- Three-way classification tag (intended for the closed-subgroup trichotomy of `K_i ≤ SU(2)`). -/
 inductive SU2SubgroupClass
   | finiteGroup
   | insideNormalizerOfTorus
   | fullSU2
   deriving DecidableEq
 
-/-- Application context for Lemma 3.2 (strictly acyclic: uses Corollary 2.3 directly on the
-measured `Sym^4` complement, NOT Theorem 3.4!):
-1. Uses Corollary 2.3 (`sym4Field i : FieldPrimeContext`) on the measured `Sym^4` complement
-   together with its Euler-product factorization `L_sym4 = exp(logEulerLimit) * zeta_sym4 ^ d_i`
-   on `Re u > 1` (from Proposition 2.1 local polynomials) to DERIVE
-   `meromorphicOrderAt (L_sym4 i) 1 = -dim (Sym^4)^{K_i}`, then combines with cuspidal
-   holomorphy at `u = 1` (rank 5 vs 1) and non-finiteness to prove `cls i = .fullSU2`.
-2. Proves BOTH directions of the CM subtorus annihilator equivalence `annMeasured n ↔ resT n = 0`
-   in the paper's exact direction. -/
+/-- Application context for Lemma 3.2 (strictly acyclic, upstream of Theorem 3.4; subgroup,
+`Sym^4`, and cuspidality interpretations are external):
+1. Takes `hInfinite` excluding `.finiteGroup` as input, combines the exponential unit from the
+   induced prime estimates `(sym4Field i).induced` with separately supplied meromorphy, Euler,
+   simple zeta pole and nonnegative-order laws (`hSym4Mero`, `hSym4ZetaMero`, `hSym4Euler`,
+   `hSym4ZetaPole`, `hSym4HoloAt1`) and `hNormalizerModel` on the `.insideNormalizerOfTorus`
+   branch to force `cls i = .fullSU2`.
+2. Proves BOTH directions of the annihilator equivalence `annMeasured n ↔ resT n = 0`. -/
 structure MonodromyImageAndTorusContext where
   r : ℕ
   c : ℕ
   K_i : Fin r → Type
   [instGroupK : ∀ i, Group (K_i i)]
   cls : Fin r → SU2SubgroupClass
-  /-- Non-CM RM endomorphism / infinite monodromy excludes finite image. -/
+  /-- Supplied exclusion of `.finiteGroup` (motivating arithmetic specialization: infinite
+  non-CM RM monodromy). -/
   hInfinite : ∀ i : Fin r, cls i ≠ .finiteGroup
-  /-- Linear action of `K_i` on `Sym^4(ℂ²) ≃ Fin 5 → ℂ`. -/
+  /-- Supplied family of linear endomorphisms `sym4Act i : K_i i → ((Fin 5 → ℂ) →ₗ[ℂ] (Fin 5 → ℂ))`
+  (no group-homomorphism law or identification with `Sym^4(ℂ²)` is enforced by this record;
+  `hNormalizerModel` constrains only the `.insideNormalizerOfTorus` branch). -/
   sym4Act : ∀ i : Fin r, K_i i → ((Fin 5 → ℂ) →ₗ[ℂ] (Fin 5 → ℂ))
-  /-- If `K_i ⊆ N(T)`, every element acts on `Sym^4` as a diagonal or anti-diagonal element. -/
+  /-- Supplied constraint on the `.insideNormalizerOfTorus` branch: each `sym4Act i g` acts as
+  `sym4DiagAct ζ` or `sym4AntiDiagAct ζ` (motivating arithmetic specialization: `K_i ⊆ N(T)`
+  acting on `Sym^4`). -/
   hNormalizerModel : ∀ i : Fin r, cls i = .insideNormalizerOfTorus →
     ∀ g : K_i i, ∃ ζ : ℂ, (sym4Act i g : (Fin 5 → ℂ) → (Fin 5 → ℂ)) = sym4DiagAct ζ ∨
       (sym4Act i g : (Fin 5 → ℂ) → (Fin 5 → ℂ)) = sym4AntiDiagAct ζ
-  /-- Corollary 2.3 `FieldPrimeContext` for the measured invariant-free `Sym^4` complement
-  (strictly upstream of Theorem 3.4!). -/
+  /-- Supplied `FieldPrimeContext` whose `.induced` prime estimates furnish the holomorphic
+  exponential unit on `Re u > 1/2` (motivating arithmetic specialization: invariant-free `Sym^4`
+  complement, upstream of Theorem 3.4). -/
   sym4Field : Fin r → FieldPrimeContext
+  /-- Separately supplied abstract functions `L_sym4 i` and `zeta_sym4 i`, meromorphy on
+  `Re u > 1/2`, and simple-pole order `-1` for `zeta_sym4 i` at `u = 1` (motivating arithmetic
+  specialization: `Sym^4` and Dedekind zeta `L`-functions). -/
   L_sym4 : Fin r → ℂ → ℂ
   zeta_sym4 : Fin r → ℂ → ℂ
   hSym4Mero : ∀ i : Fin r, MeromorphicOn (L_sym4 i) (HalfPlaneGt ((1 : ℝ) / 2))
   hSym4ZetaMero : ∀ i : Fin r, MeromorphicOn (zeta_sym4 i) (HalfPlaneGt ((1 : ℝ) / 2))
   hSym4ZetaPole : ∀ i : Fin r, meromorphicOrderAt (zeta_sym4 i) 1 = (-1 : ℤ)
-  /-- Measured `Sym^4` Euler-product factorization on `Re u > 1` (from Prop. 2.1 local
-  polynomials + Cor. 2.3 invariant complement): exponent is `dim (Sym^4)^{K_i}`. -/
+  /-- Separately supplied factorization on `Re u > 1` with exponent
+  `finrank ℂ (linearFixedSubspace (sym4Act i))` (motivating arithmetic specialization: Prop. 2.1
+  local matching and invariant-free `Sym^4` complement). -/
   hSym4Euler : ∀ i : Fin r, ∀ u ∈ HalfPlaneGt 1,
     L_sym4 i u = Complex.exp ((sym4Field i).induced.logEulerLimit u) *
       (zeta_sym4 i u) ^ (Module.finrank ℂ (linearFixedSubspace (sym4Act i)))
-  /-- Cuspidal holomorphy of `Sym^4` at `u = 1` (rank 5 vs 1). -/
+  /-- Separately supplied nonnegative meromorphic order of `L_sym4 i` at `u = 1` (motivating
+  arithmetic specialization: cuspidal holomorphy of `Sym^4` at `u = 1`). -/
   hSym4HoloAt1 : ∀ i : Fin r, (0 : WithTop ℤ) ≤ meromorphicOrderAt (L_sym4 i) 1
-  /-- CM torus character comparison in the paper's exact direction. -/
+  /-- Supplied abstract abelian-group character comparison data (motivating arithmetic
+  specialization: CM torus character restriction in the paper's direction). -/
   CharT : Type
   [instAddCommGroup : AddCommGroup CharT]
   [instTorsionFree : IsAddTorsionFree CharT]
@@ -526,7 +544,7 @@ global stabilizer actions at the actual lifted coset returns
 `(liftRep o y)⁻¹ * (retH v) ^ j * liftRep o y`.
 From this, `theorem_3_4_global_clifford_representation_application` constructs a SINGLE
 global unitary representation `P_H : UnitaryMatrixRep H_D d` (`⊕_o Ind_{H_stab o}^{H_D}
-(cmMonomial_o ⊗ nonCMRep_o ⊗ rho_o)`), proves its trace at every actual return power
+(cmMonomial_o ⊗ nonCMRep_o ⊗ rho_o)`), proves its trace at every positive return power
 `(retH v) ^ j` equals `C.clifford.traceH v j = C.clifford.traceK v j = tr C.actM (frobElemM v ^ j)`,
 proves `finrank P_H.fixedSubspace = C.clifford.invDimH = expectedInvDim` via `hLabelSurj`
 and Frobenius reciprocity (using `hNonTrivType` on `ker label`, NOT assuming the final fixed
@@ -554,8 +572,9 @@ structure GlobalCliffordRepContext where
   liftRep : ∀ o : Fin C.clifford.numOrbits,
     (C.clifford.signTorus.GD ⧸ C.clifford.stab o) → H_D
   hLiftRepLabel : ∀ o y, label (liftRep o y) = Quotient.out y
-  /-- Global unitary non-CM plane representation on the stabilizer pullback
-  `H_stab o := (C.clifford.stab o).comap label`. -/
+  /-- Global unitary representation of dimension `C.clifford.nonCMDim o` (not restricted to
+  dimension `2`; trivial blocks have dimension `1` and symmetric-power blocks have varying
+  dimensions) on the stabilizer pullback `H_stab o := (C.clifford.stab o).comap label`. -/
   nonCMRep : ∀ o : Fin C.clifford.numOrbits,
     UnitaryMatrixRep ((C.clifford.stab o).comap label) (C.clifford.nonCMDim o)
   /-- Global 1D unitary CM coordinate characters on the stabilizer pullback `H_stab o`
@@ -628,16 +647,19 @@ def GlobalCliffordRepContext.retHConj (G : GlobalCliffordRepContext)
 
 /-! ### 4. Theorem 3.5: All-Rep Joint Sato--Tate Derived Directly from Thm. 3.4 Instances -/
 
-/-- All-representation Joint Sato--Tate context on ONE fixed compact group `K`, finite discrete
-Galois quotient `Q`, left-invariant Haar expectation `haarK`, and ONE fixed sample sequence
+/-- All-representation Joint Sato--Tate context on ONE fixed compact group `K`, abstract finite
+discrete quotient `Q` (with Galois interpretation external), left-invariant Haar expectation
+`haarK`, and ONE fixed sample sequence
 `samples x`:
-- `hExactDecomp` (Peter--Weyl complete reducibility) expresses EVERY finite-dimensional
-  continuous unitary representation character as an exact finite `ℕ`-linear combination of
-  `irredChar`.
-- Takes actual `PureTensorComparisonContext` instances (`repComp j i`, `trivComp i`) so the
-  pointwise complement-trace subtraction `bD = χ_i(projQ(frob)) * irredChar j (frob) - invDim`
-  AND the `JointSatoTateContext` sum identities `hAllCharSum` / `hTrivFieldSum` are ALL
-  DERIVED inside the proof via `clifford_orbit_power_trace_match` + `hComplementTrace`! -/
+- `hExactDecomp` expresses EVERY finite-dimensional continuous unitary representation character
+  (with continuous trace) as an exact finite `ℕ`-linear combination of the supplied continuous
+  class functions `irredChar` (the record does not require `irredChar j` or the indicator-expansion
+  functions `χ i` on `Q` to be irreducible or genuine characters).
+- Takes `PureTensorComparisonContext` instances (`repComp j i`, `trivComp i`) for the auxiliary
+  products `(χ_i ∘ projQ) * irredChar j` and quotient functions `χ_i ∘ projQ` so the pointwise
+  complement-trace subtraction `bD = χ_i(projQ(frob)) * irredChar j (frob) - invDim` AND the
+  `JointSatoTateContext` sum identities `hAllCharSum` / `hTrivFieldSum` are DERIVED inside the
+  proof via Clifford trace and rank identities plus `hComplementTrace`. -/
 structure AllRepJointSatoTateContext where
   scope : MarkedFamilyScope
   K : Type
@@ -683,15 +705,16 @@ structure AllRepJointSatoTateContext where
   hIrredDense : ∀ (f : C(K, ℂ)), IsClassFunction f → ∀ (ε : ℝ), 0 < ε →
     ∃ (s : Finset IrredIdx) (c : IrredIdx → ℂ),
       ∀ k : K, ‖f k - ∑ j ∈ s, c j * irredChar j k‖ ≤ ε
-  /-- Actual Theorem 3.4 `PureTensorComparisonContext` for each product character
-  `(χ_i ∘ projQ) ⊗ irredChar j` and for each quotient character `χ_i ∘ projQ`. -/
+  /-- Theorem 3.4 `PureTensorComparisonContext` for each auxiliary product
+  `(χ_i ∘ projQ) * irredChar j` and for each auxiliary quotient function `χ_i ∘ projQ`. -/
   repComp : IrredIdx → Fin numChars → PureTensorComparisonContext
   placeOf : ∀ (j : IrredIdx) (i : Fin numChars), Sample → (repComp j i).complementField.Place
-  /-- Frobenius `K`-trace of the product character equals `clifford.traceK` at `j = 1`. -/
+  /-- The auxiliary product evaluated at `frobK v` equals the comparison trace at power one. -/
   hRepTraceK : ∀ (j : IrredIdx) (i : Fin numChars) (v : Sample),
     (repComp j i).clifford.traceK (placeOf j i v) 1 =
       χ i (projQ (frobK v)) * irredChar j (frobK v)
-  /-- Haar mean equals `K`-invariant dimension `clifford.invDimK`. -/
+  /-- The Haar mean equals the numerical Clifford rank `clifford.invDimK` of the comparison.
+  Identifying this number with a fixed-space dimension for the ambient `K` is external. -/
   hRepHaarEqInv : ∀ (j : IrredIdx) (i : Fin numChars),
     haarK (⟨fun k => χ i (projQ k),
       (continuous_of_discreteTopology (f := χ i)).comp hProjCont⟩ * irredChar j) =
@@ -749,11 +772,11 @@ noncomputable def AllRepJointSatoTateContext.haarIntegral (A : AllRepJointSatoTa
 
 /-! ### 5. Theorem 3.6: Unified Graded-Algebra Labeled-Copy Descent Context -/
 
-/-- Graded `ℚ`-algebra cohomology model: `A` is the full ambient graded cohomology ring
-`H^*(Y, ℚ)` (containing non-invariant degree-1 generators and all wedge products), while
-`H d ≤ A` is the graded **potential Tate / `SL_2`-invariant subspace** in degree `d`
-(so for non-CM `E²` at `j = 1`, `dim H 2 = 3` rather than `6`!), containing central
-Lefschetz `(1,1)` divisor classes `deg2Lefschetz ≤ H 2`. -/
+/-- Abstract `ℚ`-algebra realization record: an associative `ℚ`-algebra `A` with
+finite-dimensional submodules `H d ≤ A` closed under degree-adding multiplication, `1 ∈ H 0`, and
+a central submodule `deg2Lefschetz ≤ H 2` (identifying `A` with `H^*(Y, ℚ)`, `H d` with potential
+Tate / `SL_2`-invariant cohomology in degree `d`, and `deg2Lefschetz` with Lefschetz `(1,1)`
+divisor classes is an external geometric interpretation). -/
 structure LabeledCopyRealizationContext where
   A : Type
   [instRingA : Ring A]
@@ -764,15 +787,17 @@ structure LabeledCopyRealizationContext where
   hMul : ∀ {d₁ d₂ : ℕ}, ∀ x ∈ H d₁, ∀ y ∈ H d₂, x * y ∈ H (d₁ + d₂)
   deg2Lefschetz : Submodule ℚ A
   hDeg2Sub : deg2Lefschetz ≤ H 2
-  /-- Even-degree Lefschetz `(1,1)` divisor classes are central in graded-commutative cohomology. -/
+  /-- Centrality of `deg2Lefschetz` in `A` (motivated by even-degree Lefschetz `(1,1)`
+  divisor classes in graded-commutative cohomology). -/
   hDeg2Central : ∀ ω ∈ deg2Lefschetz, ∀ a : A, ω * a = a * ω
 
 attribute [instance] LabeledCopyRealizationContext.instRingA
 attribute [instance] LabeledCopyRealizationContext.instAlgA
 attribute [instance] LabeledCopyRealizationContext.instFinH
 
-/-- Multilinear `2q`-fold cup map sending a tensor `T ∈ (ℚ^2)^{⊗ 2q}` to the graded cup product
-of labeled degree-1 `SL_2`-factor classes `gen : Fin (2 * q) → Fin 2 → A`. -/
+/-- `ℚ`-linear map in `T : (Fin (2 * q) → Fin 2) → ℚ` into `L.A` sending `T` to the
+linear combination of `2q`-fold products in `L.A` of supplied elements
+`gen : Fin (2 * q) → Fin 2 → L.A`. -/
 def LabeledCopyRealizationContext.cupTensor (L : LabeledCopyRealizationContext)
     (q : ℕ) (gen : Fin (2 * q) → Fin 2 → L.A) :
     ((Fin (2 * q) → Fin 2) → ℚ) →ₗ[ℚ] L.A where
@@ -782,10 +807,11 @@ def LabeledCopyRealizationContext.cupTensor (L : LabeledCopyRealizationContext)
   map_smul' r T := by
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum, mul_smul]
 
-/-- Unified Strong Tate graded-algebra descent context: identifies the cohomology graded pieces
-`H_Y d := L.H d`, cup product = ring multiplication in `L.A`, and ALL non-CM copy/factor maps
-`nonCMInvMap q ι := L.cupTensor q (gen q ι)` directly on ONE unified object — **NO**
-`hAltToLefschetz` premise (derived inside Lean via innermost-arc induction!). -/
+/-- Unified abstract `ℚ`-algebra labeled-copy descent context on ONE
+`LabeledCopyRealizationContext` object: uses ring multiplication in `L.A` and the
+`L.A`-valued linear map `L.cupTensor q (gen q ι)` in `hEvenKunnethCup` (ambient grading and
+cohomology interpretations are external), and derives the alternating-product membership in
+`AlgY (2 * q)` via innermost-arc induction without an `hAltToLefschetz` premise. -/
 structure LabeledCopyDescentContext extends LabeledCopyRealizationContext where
   j : ℕ
   G : Type
@@ -812,15 +838,15 @@ structure LabeledCopyDescentContext extends LabeledCopyRealizationContext where
   hDeg2Alg : ∀ (ω : A) (hω : ω ∈ deg2Lefschetz), (⟨ω, hDeg2Sub hω⟩ : H 2) ∈ AlgY 2
   cmHodgeAlg : ∀ d, Submodule ℚ (H d)
   hCMAlg : ∀ d, cmHodgeAlg d ≤ AlgY d
-  /-- Labeled degree-1 `SL_2`-factor generators in the ambient cohomology ring `A` (NOT
-  required to lie in the potential-invariant subspace `H 1` — only their pairwise alternating
-  2-forms land in `deg2Lefschetz ≤ H 2`!). -/
+  /-- Supplied elements `gen q ι i b ∈ A` whose ordered pairwise alternating products land in
+  `deg2Lefschetz` (`hGenPairLef`; degree-1 membership, generation, and `SL_2`-equivariance are
+  external interpretations, not enforced by this record). -/
   nonCMIdx : ℕ → Type
   gen : ∀ q : ℕ, nonCMIdx q → Fin (2 * q) → Fin 2 → A
   hGenPairLef : ∀ q ι (i j : Fin (2 * q)), i < j →
     gen q ι i 0 * gen q ι j 1 - gen q ι i 1 * gen q ι j 0 ∈ deg2Lefschetz
-  /-- Kunneth summands of `H (2 * j)` spanned by multi-factor products of `cupTensor` images
-  of `SL_2`-invariants cupped with CM Hodge classes. -/
+  /-- Spanning family of possibly overlapping submodules of `H (2 * j)` with odd-index parity
+  and even-piece inclusion (direct-sum, bidegree, and geometric interpretations are external). -/
   kunnethTerm : Fin (2 * j + 1) → Submodule ℚ (H (2 * j))
   hKunnethSpan : (⨆ a : Fin (2 * j + 1), kunnethTerm a) = ⊤
   hCentralSL2Fix : ∀ (a : Fin (2 * j + 1)) (v : H (2 * j)), v ∈ kunnethTerm a →
@@ -969,9 +995,10 @@ def sl2ProdInvSubspace (m n : ℕ) : Submodule ℂ (Fin (m + 1) → Fin (n + 1) 
 
 /-! ### 7. Lemma 4.3 & Theorem 4.1: Common CM Field `H' = Y · B^{nor}` & Full GRH Specialization -/
 
-/-- Explicit common Galois CM overfield construction for Lemma 4.3:
-forms `Y := normalClosure (cmLift fieldP)` and `H' := compositum Y fieldB_nor` containing
-BOTH `P` and `B^{nor}`. -/
+/-- Abstract common Galois CM overfield interface for Lemma 4.3:
+takes supplied overfield operations/equations forming `Y := normalClosure (cmLift fieldP)` and
+`H' := compositum Y fieldB_nor` containing BOTH `P` and `B^{nor}` (actual number fields are
+external). -/
 structure CommonCMFieldConstruction where
   scope : CompletedPairScope
   FieldId : Type
@@ -1090,10 +1117,15 @@ def CommonCMFieldConstruction.toSimultaneousAutomorphyContext
 - Bound directly to `cmField : CommonCMFieldConstruction` (`H' = Y · B^{nor}`).
 - Takes NO `hCor23RampBound`, NO `hEulerLocalRatio`, and NO `hEulerLocalRatioDual` inputs!
   - The Corollary 2.3 Fejér ramp bound is derived directly from `comp.complementField`!
-  - Both `q = q_loc * (R_S / Γ_F)^e` and `q_dual = q_loc_dual * (R_S / Γ_F)^e` (and
-    `hEulerLocalRatio`, `hEulerLocalRatioDual`) are derived from `R_S` and `q_loc`/`q_loc_dual`!
-- Specializes the FULL 12-conjunct `theorem_4_1_completed_grh` directly onto `B`
-  with all `D = F` and factor bindings enforced. -/
+  - Both local ratio functions `q = q_loc * (R_S / Γ_F)^e` and `q_dual = q_loc_dual * (R_S / Γ_F)^e`
+    are assembled from the supplied holomorphic units `R_S`, `Γ_F`, `q_loc`, and `q_loc_dual`
+    (their omitted-place, bad-place, and archimedean factor interpretations are external to this
+    record), and `hEulerLocalRatio` / `hEulerLocalRatioDual` are then derived using
+    `hLocalEulerMatch` and its dual, both comparison Euler identities, both incomplete-zeta
+    identities, `hΛ_F_eq_Γζ`, `hZetaRightNe`, and the weight and rank matches.
+- Specializes the 12-conjunct `theorem_4_1_completed_grh` directly onto `B`
+  with field-identifier, signature, weight, invariant-rank, and factor-membership bindings
+  (identifying the actual arithmetic fields, objects, and duals is external). -/
 structure BrauerComplementTransferContext where
   cmField : CommonCMFieldConstruction
   rep : PairRepresentationData
@@ -1139,13 +1171,17 @@ structure BrauerComplementTransferContext where
   hZetaOpenStripGRH : ∀ u : ℂ, 0 < u.re → u.re < 1 →
     (0 : WithTop ℤ) < meromorphicOrderAt Λ_F u → u.re = (1 : ℝ) / 2
   hZetaNotIdentZero : ∀ u : ℂ, meromorphicOrderAt Λ_F u ≠ ⊤
-  /-- Finite Euler-factor product `R_S(u) = ∏_{v ∈ S} (1 - q_v^{-u})` over omitted places `S`. -/
+  /-- Supplied holomorphic unit `R_S` on `Re u > 0` satisfying `hCompZetaEq` and `hCompDualZetaEq`
+  on `Re u > 1` (in arithmetic applications, `R_S` specializes to the omitted-place Euler product
+  `∏_{v ∈ S} (1 - q_v^{-u})`, which is external to this record). -/
   R_S : ℂ → ℂ
   hRS_unit : HolomorphicUnitOn R_S (HalfPlaneGt 0)
   hCompZetaEq : ∀ u ∈ HalfPlaneGt 1, comp.zeta_incomplete u = R_S u * ζ_F u
   hCompDualZetaEq : ∀ u ∈ HalfPlaneGt 1, comp_dual.zeta_incomplete u = R_S u * ζ_F u
   hZetaRightNe : ∀ u ∈ HalfPlaneGt 1, ζ_F u ≠ 0
-  /-- Local bad-place and archimedean factor ratios on `Re u > 0`. -/
+  /-- Supplied holomorphic units `q_loc`, `q_loc_dual` on `Re u > 0` satisfying the `Re u > 1`
+  matching laws `hLocalEulerMatch` and `hLocalEulerMatchDual` (their interpretation as bad-place
+  and archimedean factor ratios is external to this record). -/
   q_loc : ℂ → ℂ
   q_loc_dual : ℂ → ℂ
   hq_loc_unit : HolomorphicUnitOn q_loc (HalfPlaneGt 0)
@@ -1159,12 +1195,11 @@ structure BrauerComplementTransferContext where
   hFejerInt : ∀ α : ℝ, ∀ z : ℝ, 0 < z →
     IntegrableOn (fun X : ℝ => Real.exp (-z * X) *
       (comp.complementField.placeFejerRamp ∅ α X).re) (Set.Ioi (0 : ℝ))
-  /-- Holomorphic continuation of the Laplace transform on `Re w > 0` (justified by the
-  fourth-degree absolute polynomial growth `O(X^4)` of the Fejér ramp via partial summation
-  from the unsmoothed prime-power estimate of Corollary 2.3 at empty deletion; the linear
-  Fejér ramp bound alone is one-sided on the real part), agreeing with the real-part Laplace
-  integral on real `z > 0` and matching `-Re(B'/B)(1/2 + z + α i)` ONLY in the domain of
-  absolute convergence `z > 1 / 2` (analytic continuation to ALL `z > 0` is PROVED in Lean!). -/
+  /-- Supplied holomorphic function `laplaceHol α` on `Re w > 0` agreeing with the real-part
+  Laplace integral of `placeFejerRamp ∅ α` on real `z > 0` (`hLaplaceHolReal`) and matching
+  `-Re(B'/B)(1/2 + z + α i)` on `z > 1 / 2` (`hFejerLaplaceRight`; equality for all `z > 0` is
+  proved in Lean via Schwarz reflection, while constructing `laplaceHol` from fourth-degree ramp
+  growth is external to this record). -/
   laplaceHol : ℝ → ℂ → ℂ
   hLaplaceHolDiff : ∀ α : ℝ, DifferentiableOn ℂ (laplaceHol α) (HalfPlaneGt 0)
   hLaplaceHolReal : ∀ (α z : ℝ), 0 < z →
