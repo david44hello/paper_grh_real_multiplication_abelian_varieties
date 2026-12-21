@@ -1,114 +1,15 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import RMSatoTate
+public import RationalNoncrossingBasis
+public import RegistrySolution
 
-#check @RMSatoTate.Paper.proposition_2_1_block_crossing
-#check @RMSatoTate.Paper.proposition_2_1_unit_quaternion
-#check @RMSatoTate.Paper.proposition_2_1_surjectivity_and_return
-#check @RMSatoTate.Paper.proposition_2_1_endo_commutation
-#check @RMSatoTate.Paper.theorem_2_2_submodular_split
-#check @RMSatoTate.Paper.theorem_2_2_oscillating_mixture
-#check @RMSatoTate.Paper.theorem_2_2_unitary_correlation
-#check @RMSatoTate.Paper.theorem_2_2_prime_estimates
-#check @RMSatoTate.Paper.theorem_2_2_many_interval_profile_application
-#check @RMSatoTate.Paper.corollary_2_3_frobenius_and_orbit_split
-#check @RMSatoTate.Paper.corollary_2_3_field_estimates
-#check @RMSatoTate.Paper.corollary_2_3_induced_orbit_trace_application
-#check @RMSatoTate.Paper.lemma_3_1_rm_plane_dichotomy
-#check @RMSatoTate.Paper.lemma_3_1_open_subgroup_quadratic_twist
-#check @RMSatoTate.Paper.lemma_3_2_sym4_invariant_in_nsu2
-#check @RMSatoTate.Paper.lemma_3_2_connected_kernel
-#check @RMSatoTate.Paper.lemma_3_2_monodromy_su2_and_torus_application
-#check @RMSatoTate.Paper.lemma_3_3_sign_grouped_lift
-#check @RMSatoTate.Paper.clifford_orbit_power_trace_match
-#check @RMSatoTate.Paper.theorem_3_4_double_cover_parity
-#check @RMSatoTate.Paper.theorem_3_4_pure_tensor_comparison
-#check @RMSatoTate.Paper.theorem_3_4_global_clifford_representation_application
-#check @RMSatoTate.Paper.theorem_3_5_cocycle_coboundary
-#check @RMSatoTate.Paper.theorem_3_5_joint_sato_tate
-#check @RMSatoTate.Paper.theorem_3_5_pushforward_forms
-#check @RMSatoTate.Paper.theorem_3_5_all_rep_sato_tate_application
-#check @RMSatoTate.Paper.theorem_3_6_catalan_sl2_invariants
-#check @RMSatoTate.Paper.theorem_3_6_sl2_invariants_unconditional
-#check @RMSatoTate.Paper.theorem_3_6_labeled_copy_and_basechange_application
-#check @RMSatoTate.Paper.theorem_3_6_isogeny_galois_descent
-#check @RMSatoTate.Paper.theorem_3_6_strong_tate
-#check @RMSatoTate.Paper.remark_4_2_explicit_poles
-#check @RMSatoTate.Paper.remark_4_2_sl2_pairing_dim_application
-#check @RMSatoTate.Paper.lemma_4_3_simultaneous_automorphy
-#check @RMSatoTate.Paper.theorem_4_1_brauer_local_sign
-#check @RMSatoTate.Paper.theorem_4_1_laplace_linear_moment
-#check @RMSatoTate.Paper.theorem_4_1_abel_laplace_pole_exclusion
-#check @RMSatoTate.Paper.theorem_4_1_hadamard_boundary_nonvanishing
-#check @RMSatoTate.Paper.theorem_4_1_completed_grh
-#check @RMSatoTate.Paper.theorem_4_1_brauer_complement_transfer_application
-#check @RMSatoTate.Paper.non_vacuity_stress_witnesses
-#check @RMSatoTate.Paper.proposition_2_1_ordered_line_transport_bridge
-#check @RMSatoTate.Paper.proposition_2_1_special_fibre_centralizer_eq
-#check @RMSatoTate.Paper.proposition_2_1_sl2_conjugate_of_trace_eq
-#check @RMSatoTate.Paper.proposition_2_1_marked_clifford_transport_bridge
-#check @RMSatoTate.Paper.theorem_2_2_independent_band_expansion_bridge
-#check @RMSatoTate.Paper.corollary_2_3_hInducedOrbit_bridge
-#check @RMSatoTate.Paper.lemma_3_1_hodge_plane_classification_bridge
-#check @RMSatoTate.Paper.lemma_3_2_trace_square_density_bridge
-#check @RMSatoTate.Paper.theorem_3_4_finite_extension_descent_bridge
-#check @RMSatoTate.Paper.theorem_3_4_descent_trace_and_parity
-#check @RMSatoTate.Paper.theorem_4_1_pairing_line_and_brauer_local_bridge
-#check @RMSatoTate.Paper.theorem_3_5_twisted_form_and_pushforward_bridge
-#check @RMSatoTate.Paper.theorem_3_6_kunneth_invariant_span_bridge
-
-#print axioms RMSatoTate.Paper.proposition_2_1_block_crossing
-#print axioms RMSatoTate.Paper.proposition_2_1_unit_quaternion
-#print axioms RMSatoTate.Paper.proposition_2_1_surjectivity_and_return
-#print axioms RMSatoTate.Paper.proposition_2_1_endo_commutation
-#print axioms RMSatoTate.Paper.theorem_2_2_submodular_split
-#print axioms RMSatoTate.Paper.theorem_2_2_oscillating_mixture
-#print axioms RMSatoTate.Paper.theorem_2_2_unitary_correlation
-#print axioms RMSatoTate.Paper.theorem_2_2_prime_estimates
-#print axioms RMSatoTate.Paper.theorem_2_2_many_interval_profile_application
-#print axioms RMSatoTate.Paper.corollary_2_3_frobenius_and_orbit_split
-#print axioms RMSatoTate.Paper.corollary_2_3_field_estimates
-#print axioms RMSatoTate.Paper.corollary_2_3_induced_orbit_trace_application
-#print axioms RMSatoTate.Paper.lemma_3_1_rm_plane_dichotomy
-#print axioms RMSatoTate.Paper.lemma_3_1_open_subgroup_quadratic_twist
-#print axioms RMSatoTate.Paper.lemma_3_2_sym4_invariant_in_nsu2
-#print axioms RMSatoTate.Paper.lemma_3_2_connected_kernel
-#print axioms RMSatoTate.Paper.lemma_3_2_monodromy_su2_and_torus_application
-#print axioms RMSatoTate.Paper.lemma_3_3_sign_grouped_lift
-#print axioms RMSatoTate.Paper.clifford_orbit_power_trace_match
-#print axioms RMSatoTate.Paper.theorem_3_4_double_cover_parity
-#print axioms RMSatoTate.Paper.theorem_3_4_pure_tensor_comparison
-#print axioms RMSatoTate.Paper.theorem_3_4_global_clifford_representation_application
-#print axioms RMSatoTate.Paper.theorem_3_5_cocycle_coboundary
-#print axioms RMSatoTate.Paper.theorem_3_5_joint_sato_tate
-#print axioms RMSatoTate.Paper.theorem_3_5_pushforward_forms
-#print axioms RMSatoTate.Paper.theorem_3_5_all_rep_sato_tate_application
-#print axioms RMSatoTate.Paper.theorem_3_6_catalan_sl2_invariants
-#print axioms RMSatoTate.Paper.theorem_3_6_sl2_invariants_unconditional
-#print axioms RMSatoTate.Paper.theorem_3_6_labeled_copy_and_basechange_application
-#print axioms RMSatoTate.Paper.theorem_3_6_isogeny_galois_descent
-#print axioms RMSatoTate.Paper.theorem_3_6_strong_tate
-#print axioms RMSatoTate.Paper.remark_4_2_explicit_poles
-#print axioms RMSatoTate.Paper.remark_4_2_sl2_pairing_dim_application
-#print axioms RMSatoTate.Paper.lemma_4_3_simultaneous_automorphy
-#print axioms RMSatoTate.Paper.theorem_4_1_brauer_local_sign
-#print axioms RMSatoTate.Paper.theorem_4_1_laplace_linear_moment
-#print axioms RMSatoTate.Paper.theorem_4_1_abel_laplace_pole_exclusion
-#print axioms RMSatoTate.Paper.theorem_4_1_hadamard_boundary_nonvanishing
-#print axioms RMSatoTate.Paper.theorem_4_1_completed_grh
-#print axioms RMSatoTate.Paper.theorem_4_1_brauer_complement_transfer_application
-#print axioms RMSatoTate.Paper.non_vacuity_stress_witnesses
-#print axioms RMSatoTate.Paper.proposition_2_1_ordered_line_transport_bridge
-#print axioms RMSatoTate.Paper.proposition_2_1_special_fibre_centralizer_eq
-#print axioms RMSatoTate.Paper.proposition_2_1_sl2_conjugate_of_trace_eq
-#print axioms RMSatoTate.Paper.proposition_2_1_marked_clifford_transport_bridge
-#print axioms RMSatoTate.Paper.theorem_2_2_independent_band_expansion_bridge
-#print axioms RMSatoTate.Paper.corollary_2_3_hInducedOrbit_bridge
-#print axioms RMSatoTate.Paper.lemma_3_1_hodge_plane_classification_bridge
-#print axioms RMSatoTate.Paper.lemma_3_2_trace_square_density_bridge
-#print axioms RMSatoTate.Paper.theorem_3_4_finite_extension_descent_bridge
-#print axioms RMSatoTate.Paper.theorem_3_4_descent_trace_and_parity
-#print axioms RMSatoTate.Paper.theorem_4_1_pairing_line_and_brauer_local_bridge
-#print axioms RMSatoTate.Paper.theorem_3_5_twisted_form_and_pushforward_bridge
-#print axioms RMSatoTate.Paper.theorem_3_6_kunneth_invariant_span_bridge
+#check @RationalNoncrossingBasisTarget.rational_noncrossing_sl2_invariant_basis
+#print axioms RationalNoncrossingBasisTarget.rational_noncrossing_sl2_invariant_basis
+#print axioms RationalNoncrossingBasis.rational_noncrossing_sl2_invariant_basis
+#print axioms RationalNoncrossingBasis.noncrossingPairing_card_eq_catalan
+#print axioms RationalNoncrossingBasis.noncrossingPairing_card_eq_sl2InvMultiplicity
+#print axioms RationalNoncrossingBasis.finrank_sl2TensorInvSubspace_le
+#print axioms RationalNoncrossingBasis.finrank_sl2TensorInvSubspace_eq
+#print axioms RationalNoncrossingBasis.span_altTensor_eq_sl2TensorInvSubspace
+#print axioms RationalNoncrossingBasis.sl2_invariants_unconditional

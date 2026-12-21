@@ -3,12 +3,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Meromorphic.Basic
-public import Mathlib.Analysis.Meromorphic.Order
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Finset.Card
@@ -18,713 +12,36 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Choose.Central
-public import Mathlib.Dynamics.PeriodicPts.Defs
-public import Mathlib.Dynamics.PeriodicPts.Lemmas
-public import Mathlib.GroupTheory.Coset.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import RMSatoTate.Defs.Analytic
-public import RMSatoTate.Defs.Applications
-public import RMSatoTate.Defs.Core
-public import RMSatoTate.Proofs.Section2Primes
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import RationalNoncrossingBasis.Defs
 
 /-!
-# Proofs for Sections 3.3--3.4 (Theorems 3.5 and 3.6)
+# Rational Noncrossing `SL_2(ℚ)`-Invariant Basis Theorem
 
-Proves:
-- Finite-group `H^1 = 0` coboundary averaging (`theorem_3_5_cocycle_coboundary`).
-- Universal all-character & Peter--Weyl continuous-class-function joint Sato--Tate law on
-  ONE fixed compact group, left-invariant `C(K, ℂ)` Haar functional, and sample sequence
-  (`theorem_3_5_joint_sato_tate`).
-- Unconditional continuous pushforward equidistribution to products, powers, and forms
-  (`theorem_3_5_pushforward_forms`).
-- Catalan count, `SL_2(ℚ)`-invariance of pairwise alternating 2-tensors, leading-word linear
-  independence, and exact spanning of `SL_2`-invariants (`theorem_3_6_catalan_sl2_invariants`).
-- Graded Kunneth-parity + PROVED noncrossing-pairing spanning + isogeny/Galois descent
-  (`theorem_3_6_isogeny_galois_descent`).
-- Strong Tate conjecture in every codimension over `D / F` (`theorem_3_6_strong_tate`).
+Proves, for every natural number `m` (including `m = 0` with empty product equal to `1`),
+that the pairwise alternating tensors attached to noncrossing perfect matchings on `Fin (2 * m)`
+are invariant under every determinant-one rational `2 × 2` matrix, linearly independent over `ℚ`,
+in explicit bijection with the `m`-th Catalan number (`(m + 1) * C_m = choose (2 * m) m`), and span
+the entire independently defined universal fixed-point subspace `sl2TensorInvSubspace m`, whose
+dimension equals `C_m`.
 -/
 
-public section
+@[expose] public section
+
+namespace RationalNoncrossingBasis
 
 open scoped BigOperators
-open Filter
-open RMSatoTate.Defs
 
-namespace RMSatoTate.Proofs
-
-/-! ### Finite-group H^1 = 0 log-moduli coboundary (Theorem 3.5 companion) -/
-
-theorem theorem_3_5_cocycle_coboundary
-    {G V : Type*} [Group G] [Fintype G] [AddCommGroup V] [Module ℝ V]
-    (C : FiniteGroupCocycle G V) :
-    ∃ b : V, ∀ g : G, C.c g = b - C.act g b := by
-  have hcard_ne : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  refine ⟨(Fintype.card G : ℝ)⁻¹ • ∑ h : G, C.c h, fun g => ?_⟩
-  have hsum : ∑ h : G, C.c (g * h) = ∑ h : G, C.c h :=
-    Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun _ => rfl)
-  have hexp : ∑ h : G, C.c (g * h) = (Fintype.card G : ℝ) • C.c g + C.act g (∑ h : G, C.c h) := by
-    simp_rw [C.hCocycle, Finset.sum_add_distrib, map_sum, Finset.sum_const, Finset.card_univ,
-      Nat.cast_smul_eq_nsmul]
-  have h1 : (Fintype.card G : ℝ) • C.c g = (∑ h : G, C.c h) - C.act g (∑ h : G, C.c h) := by
-    rw [hsum] at hexp
-    exact eq_sub_of_add_eq hexp.symm
-  have h2 := congrArg (fun x => (Fintype.card G : ℝ)⁻¹ • x) h1
-  simp only [smul_smul, inv_mul_cancel₀ hcard_ne, one_smul, smul_sub] at h2
-  rw [h2, map_smul]
-
-/-! ### Left-invariant Haar projection formula and universal Theorem 3.5 -/
-
-private theorem tendsto_div_piD_zero_of_isBigO
-    (f : ℝ → ℂ) (piD : ℝ → ℝ)
-    (hBigO : f =O[atTop] (fun x : ℝ => Real.sqrt x * Real.log (2 * x)))
-    (hGrowth : Tendsto (fun x : ℝ => Real.sqrt x * Real.log (2 * x) / piD x) atTop (nhds 0))
-    (hPiDPos : ∀ᶠ x in atTop, 0 < piD x) :
-    Tendsto (fun x : ℝ => f x / (piD x : ℂ)) atTop (nhds 0) := by
-  rcases hBigO.bound with ⟨C, hC⟩
-  have hTend : Tendsto (fun x : ℝ => max C 0 * ‖Real.sqrt x * Real.log (2 * x) / piD x‖)
-      atTop (nhds 0) := by
-    have hnorm : Tendsto (fun x : ℝ => ‖Real.sqrt x * Real.log (2 * x) / piD x‖)
-        atTop (nhds 0) := by
-      simpa using hGrowth.norm
-    simpa using hnorm.const_mul (max C 0)
-  rw [tendsto_zero_iff_norm_tendsto_zero]
-  refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hTend
-  filter_upwards [hC, hPiDPos] with x hx hpos
-  rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hpos.le,
-    Real.norm_eq_abs, abs_div, abs_of_pos hpos]
-  calc ‖f x‖ / piD x
-      ≤ (C * ‖Real.sqrt x * Real.log (2 * x)‖) / piD x :=
-        div_le_div_of_nonneg_right hx hpos.le
-    _ ≤ (max C 0 * |Real.sqrt x * Real.log (2 * x)|) / piD x := by
-        rw [Real.norm_eq_abs]
-        gcongr
-        exact le_max_left C 0
-    _ = max C 0 * (|Real.sqrt x * Real.log (2 * x)| / piD x) := by ring
-
-private def cosetInd (J : JointSatoTateContext) (q : J.Q) : C(J.K, ℂ) :=
-  ⟨fun k => if J.projQ k = q then 1 else 0,
-    (continuous_of_discreteTopology (f := fun x : J.Q => if x = q then (1 : ℂ) else 0)).comp
-      J.hProjCont⟩
-
-private lemma joint_haarK_pullback_eq (J : JointSatoTateContext) (F : J.Q → ℂ) :
-    J.haarK ⟨fun k => F (J.projQ k),
-      (continuous_of_discreteTopology (f := F)).comp J.hProjCont⟩ =
-      ((Fintype.card J.Q : ℂ)⁻¹) * ∑ q : J.Q, F q := by
-  have hCosetEq : ∀ q : J.Q, J.haarK (cosetInd J q) = J.haarK (cosetInd J 1) := by
-    intro q
-    obtain ⟨kg, hkg⟩ := J.hProjSurj q
-    have hshift : (⟨fun k => cosetInd J q (kg * k),
-        (cosetInd J q).continuous.comp (continuous_const.mul continuous_id)⟩ : C(J.K, ℂ)) =
-        cosetInd J 1 := by
-      ext k
-      simp only [ContinuousMap.coe_mk, cosetInd, map_mul, hkg]
-      have hiff : q * J.projQ k = q ↔ J.projQ k = 1 := by
-        constructor
-        · intro h
-          have := congrArg (q⁻¹ * ·) h
-          simpa using this
-        · intro h; simp [h]
-      simp [hiff]
-    rw [← J.hHaarLeftInv kg (cosetInd J q), hshift]
-  have hSumOne : (∑ q : J.Q, cosetInd J q) = (1 : C(J.K, ℂ)) := by
-    ext k
-    simp [cosetInd]
-  have hOneVal : (Fintype.card J.Q : ℂ) * J.haarK (cosetInd J 1) = 1 := by
-    have h1 : J.haarK (∑ q : J.Q, cosetInd J q) = 1 := by
-      rw [hSumOne, J.hHaarOne]
-    rw [map_sum] at h1
-    simp_rw [hCosetEq, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h1
-    exact h1
-  have hCosetVal : ∀ q : J.Q, J.haarK (cosetInd J q) = (Fintype.card J.Q : ℂ)⁻¹ := by
-    intro q
-    rw [hCosetEq q]
-    exact eq_inv_of_mul_eq_one_right hOneVal
-  have hDecomp : (⟨fun k => F (J.projQ k),
-      (continuous_of_discreteTopology (f := F)).comp J.hProjCont⟩ : C(J.K, ℂ)) =
-      ∑ q : J.Q, F q • cosetInd J q := by
-    ext k
-    simp only [ContinuousMap.coe_mk, ContinuousMap.coe_sum, Finset.sum_apply,
-      ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, cosetInd]
-    simp
-  rw [hDecomp, map_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun q _ => ?_
-  rw [map_smul, smul_eq_mul, hCosetVal q, mul_comm]
-
-private lemma joint_haarK_indicator_eq_muC (J : JointSatoTateContext) :
-    J.haarK J.indicatorCont = (J.muC : ℂ) := by
-  have h := joint_haarK_pullback_eq J (fun q : J.Q => if q ∈ J.C then (1 : ℂ) else 0)
-  have hIndEq : J.indicatorCont =
-      ⟨fun k => if J.projQ k ∈ J.C then (1 : ℂ) else 0,
-        (continuous_of_discreteTopology (f := fun q : J.Q => if q ∈ J.C then (1 : ℂ) else 0)).comp
-          J.hProjCont⟩ := rfl
-  rw [hIndEq, h]
-  simp only [JointSatoTateContext.muC, Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const,
-    nsmul_eq_mul, mul_one]
-  push_cast
-  ring
-
-private lemma joint_muC_expand (J : JointSatoTateContext) :
-    (J.muC : ℂ) =
-      ∑ i : Fin J.numChars, J.coeff i *
-        J.haarK ⟨fun k => J.χ i (J.projQ k),
-          (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ := by
-  have hIndExp : J.indicatorCont =
-      ∑ i : Fin J.numChars, J.coeff i •
-        (⟨fun k => J.χ i (J.projQ k),
-          (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ : C(J.K, ℂ)) := by
-    ext k
-    simp only [JointSatoTateContext.indicatorCont, ContinuousMap.coe_mk, ContinuousMap.coe_sum,
-      Finset.sum_apply, ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul]
-    exact J.hIndicatorExpand (J.projQ k)
-  rw [← joint_haarK_indicator_eq_muC J, hIndExp, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_smul, smul_eq_mul]
-
-private lemma joint_haarIntegral_expand (J : JointSatoTateContext) (f : C(J.K, ℂ)) :
-    J.haarIntegral f =
-      ∑ i : Fin J.numChars, J.coeff i *
-        J.haarK (⟨fun k => J.χ i (J.projQ k),
-          (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ * f) := by
-  have hfun : J.indicatorCont * f =
-      ∑ i : Fin J.numChars, J.coeff i •
-        ((⟨fun k => J.χ i (J.projQ k),
-          (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ : C(J.K, ℂ)) * f) := by
-    ext k
-    simp only [JointSatoTateContext.indicatorCont, ContinuousMap.mul_apply, ContinuousMap.coe_mk,
-      ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul]
-    rw [J.hIndicatorExpand (J.projQ k), Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => by ring
-  unfold JointSatoTateContext.haarIntegral
-  rw [hfun, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_smul, smul_eq_mul]
-
-private lemma joint_piDC_div_tendsto (J : JointSatoTateContext)
-    (hPiDCAsymp : (fun x : ℝ => (J.piDC x : ℂ) - (J.muC : ℂ) * (J.piD x : ℂ)) =O[atTop]
-      (fun x : ℝ => Real.sqrt x * Real.log (2 * x))) :
-    Tendsto (fun x : ℝ => (J.piDC x : ℂ) / (J.piD x : ℂ)) atTop (nhds (J.muC : ℂ)) := by
-  have hDenErr := tendsto_div_piD_zero_of_isBigO
-    (fun x => (J.piDC x : ℂ) - (J.muC : ℂ) * (J.piD x : ℂ)) J.piD hPiDCAsymp J.hPiDGrowth J.hPiDPos
-  have h1 : Tendsto (fun x : ℝ =>
-      (J.muC : ℂ) + ((J.piDC x : ℂ) - (J.muC : ℂ) * (J.piD x : ℂ)) / (J.piD x : ℂ))
-      atTop (nhds ((J.muC : ℂ) + 0)) := tendsto_const_nhds.add hDenErr
-  rw [add_zero] at h1
-  refine h1.congr' ?_
-  filter_upwards [J.hPiDPos] with x hx
-  have hne : (J.piD x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
-  field_simp [hne]
-  ring
-
-theorem theorem_3_5_joint_sato_tate (J : JointSatoTateContext) :
-    0 ≤ J.muC ∧ J.muC ≤ 1 ∧
-    (J.C.Nonempty ↔ 0 < J.muC) ∧
-    (J.C = ∅ → ∀ f : C(J.K, ℂ), J.haarIntegral f = 0 ∧ ∀ x : ℝ, J.charSumC f x = 0 ∧ J.piDC x = 0) ∧
-    (∀ (s : Finset J.CharIdx) (c : J.CharIdx → ℂ),
-      (fun x : ℝ => J.charSumC (∑ j ∈ s, c j • J.charK j) x -
-        (J.piD x : ℂ) * J.haarIntegral (∑ j ∈ s, c j • J.charK j))
-        =O[atTop] (fun x : ℝ => Real.sqrt x * Real.log (2 * x))) ∧
-    (fun x : ℝ => (J.piDC x : ℂ) - (J.muC : ℂ) * (J.piD x : ℂ)) =O[atTop]
-      (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) ∧
-    (J.C.Nonempty → ∀ f : C(J.K, ℂ), IsClassFunction f →
-      Tendsto (fun x : ℝ => J.charSumC f x / (J.piDC x : ℂ)) atTop
-        (nhds (J.haarIntegral f / (J.muC : ℂ)))) := by
-  have hQpos : (0 : ℝ) < (Fintype.card J.Q : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-  have hMuNN : 0 ≤ J.muC := div_nonneg (Nat.cast_nonneg _) hQpos.le
-  have hMuLe1 : J.muC ≤ 1 := by
-    unfold JointSatoTateContext.muC
-    exact div_le_one_of_le₀ (Nat.cast_le.mpr (Finset.card_le_univ J.C)) hQpos.le
-  have hNonemptyIff : J.C.Nonempty ↔ 0 < J.muC := by
-    unfold JointSatoTateContext.muC
-    rw [div_pos_iff_of_pos_right hQpos, Nat.cast_pos, Finset.card_pos]
-  have hEmpty : J.C = ∅ → ∀ f : C(J.K, ℂ),
-      J.haarIntegral f = 0 ∧ ∀ x : ℝ, J.charSumC f x = 0 ∧ J.piDC x = 0 := by
-    intro hC f
-    refine ⟨?_, fun x => ?_⟩
-    · unfold JointSatoTateContext.haarIntegral
-      have h0 : J.indicatorCont * f = 0 := by
-        ext k; simp [JointSatoTateContext.indicatorCont, hC]
-      rw [h0, map_zero]
-    · simp [JointSatoTateContext.charSumC, JointSatoTateContext.piDC, hC]
-  -- Quantitative O(√x log(2x)) bound for EVERY character j : J.CharIdx
-  have hAllCharO : ∀ j : J.CharIdx,
-      (fun x : ℝ => J.charSumC (J.charK j) x - (J.piD x : ℂ) * J.haarIntegral (J.charK j))
-        =O[atTop] (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) := by
-    intro j
-    have hSumExp : ∀ x : ℝ,
-        J.charSumC (J.charK j) x = ∑ i : Fin J.numChars,
-          J.coeff i * ((J.piD x : ℂ) *
-            J.haarK (⟨fun k => J.χ i (J.projQ k),
-              (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ * J.charK j) +
-            (J.charField j i).placePrimeSum ∅ x) := by
-      intro x
-      have hfilt : J.charSumC (J.charK j) x =
-          ∑ v ∈ J.samples x,
-            (if J.projQ (J.frobK v) ∈ J.C then (1 : ℂ) else 0) * J.charK j (J.frobK v) := by
-        unfold JointSatoTateContext.charSumC
-        rw [Finset.sum_filter]
-        refine Finset.sum_congr rfl fun v _ => ?_
-        split_ifs <;> simp
-      rw [hfilt]
-      calc (∑ v ∈ J.samples x,
-              (if J.projQ (J.frobK v) ∈ J.C then (1 : ℂ) else 0) * J.charK j (J.frobK v))
-          = ∑ v ∈ J.samples x,
-              ∑ i : Fin J.numChars, J.coeff i * (J.χ i (J.projQ (J.frobK v)) * J.charK j (J.frobK v)) := by
-            refine Finset.sum_congr rfl fun v _ => ?_
-            rw [J.hIndicatorExpand (J.projQ (J.frobK v)), Finset.sum_mul]
-            refine Finset.sum_congr rfl fun i _ => by ring
-        _ = ∑ i : Fin J.numChars,
-              J.coeff i * ∑ v ∈ J.samples x, J.χ i (J.projQ (J.frobK v)) * J.charK j (J.frobK v) := by
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun i _ => by rw [← Finset.mul_sum]
-        _ = ∑ i : Fin J.numChars,
-              J.coeff i * ((J.piD x : ℂ) *
-                J.haarK (⟨fun k => J.χ i (J.projQ k),
-                  (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ * J.charK j) +
-                (J.charField j i).placePrimeSum ∅ x) := by
-            refine Finset.sum_congr rfl fun i _ => ?_
-            rw [J.hAllCharSum j i x]
-            rfl
-    have hDiffEq : (fun x : ℝ => J.charSumC (J.charK j) x -
-          (J.piD x : ℂ) * J.haarIntegral (J.charK j)) =
-        fun x : ℝ => ∑ i : Fin J.numChars, J.coeff i * (J.charField j i).placePrimeSum ∅ x := by
-      funext x
-      rw [hSumExp x, joint_haarIntegral_expand J (J.charK j), Finset.mul_sum,
-        ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun i _ => by ring
-    rw [hDiffEq]
-    have hsum : (∑ i : Fin J.numChars,
-        fun x : ℝ => J.coeff i * (J.charField j i).placePrimeSum ∅ x) =O[atTop]
-        (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) :=
-      Asymptotics.IsBigO.sum fun i _ =>
-        ((corollary_2_3_field_estimates (J.charField j i) ∅).2.2.2.2.2.1).const_mul_left (J.coeff i)
-    have hfun : (fun x : ℝ => ∑ i : Fin J.numChars, J.coeff i * (J.charField j i).placePrimeSum ∅ x) =
-        ∑ i : Fin J.numChars, fun x : ℝ => J.coeff i * (J.charField j i).placePrimeSum ∅ x := by
-      funext x
-      simp [Finset.sum_apply]
-    rw [hfun]
-    exact hsum
-  -- Prime count piDC asymptotic
-  have hPiExp : ∀ x : ℝ,
-      (J.piDC x : ℂ) = ∑ i : Fin J.numChars,
-        J.coeff i * ((J.piD x : ℂ) *
-          J.haarK ⟨fun k => J.χ i (J.projQ k),
-            (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ +
-          (J.trivField i).placePrimeSum ∅ x) := by
-    intro x
-    have hfilt : (J.piDC x : ℂ) =
-        ∑ v ∈ J.samples x, if J.projQ (J.frobK v) ∈ J.C then (1 : ℂ) else 0 := by
-      unfold JointSatoTateContext.piDC
-      rw [← Finset.sum_filter]
-      simp
-    rw [hfilt]
-    calc (∑ v ∈ J.samples x, if J.projQ (J.frobK v) ∈ J.C then (1 : ℂ) else 0)
-        = ∑ v ∈ J.samples x, ∑ i : Fin J.numChars, J.coeff i * J.χ i (J.projQ (J.frobK v)) := by
-          refine Finset.sum_congr rfl fun v _ => J.hIndicatorExpand (J.projQ (J.frobK v))
-      _ = ∑ i : Fin J.numChars, J.coeff i * ∑ v ∈ J.samples x, J.χ i (J.projQ (J.frobK v)) := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun i _ => by rw [← Finset.mul_sum]
-      _ = ∑ i : Fin J.numChars,
-            J.coeff i * ((J.piD x : ℂ) *
-              J.haarK ⟨fun k => J.χ i (J.projQ k),
-                (continuous_of_discreteTopology (f := J.χ i)).comp J.hProjCont⟩ +
-              (J.trivField i).placePrimeSum ∅ x) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [J.hTrivFieldSum i x]
-          rfl
-  have hPiDiffEq : (fun x : ℝ => (J.piDC x : ℂ) - (J.muC : ℂ) * (J.piD x : ℂ)) =
-      fun x : ℝ => ∑ i : Fin J.numChars, J.coeff i * (J.trivField i).placePrimeSum ∅ x := by
-    funext x
-    rw [hPiExp x, joint_muC_expand J, Finset.sum_mul, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => by ring
-  have hPiDCAsymp : (fun x : ℝ => (J.piDC x : ℂ) - (J.muC : ℂ) * (J.piD x : ℂ)) =O[atTop]
-      (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) := by
-    rw [hPiDiffEq]
-    have hsum : (∑ i : Fin J.numChars,
-        fun x : ℝ => J.coeff i * (J.trivField i).placePrimeSum ∅ x) =O[atTop]
-        (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) :=
-      Asymptotics.IsBigO.sum fun i _ =>
-        ((corollary_2_3_field_estimates (J.trivField i) ∅).2.2.2.2.2.1).const_mul_left (J.coeff i)
-    have hfun : (fun x : ℝ => ∑ i : Fin J.numChars, J.coeff i * (J.trivField i).placePrimeSum ∅ x) =
-        ∑ i : Fin J.numChars, fun x : ℝ => J.coeff i * (J.trivField i).placePrimeSum ∅ x := by
-      funext x
-      simp [Finset.sum_apply]
-    rw [hfun]
-    exact hsum
-  -- Quantitative O(√x log(2x)) bound for EVERY finite linear combination of characters
-  have hCombCharO : ∀ (s : Finset J.CharIdx) (c : J.CharIdx → ℂ),
-      (fun x : ℝ => J.charSumC (∑ j ∈ s, c j • J.charK j) x -
-        (J.piD x : ℂ) * J.haarIntegral (∑ j ∈ s, c j • J.charK j))
-        =O[atTop] (fun x : ℝ => Real.sqrt x * Real.log (2 * x)) := by
-    intro s c
-    have hEq : (fun x : ℝ => J.charSumC (∑ j ∈ s, c j • J.charK j) x -
-          (J.piD x : ℂ) * J.haarIntegral (∑ j ∈ s, c j • J.charK j)) =
-        ∑ j ∈ s, fun x : ℝ => c j *
-          (J.charSumC (J.charK j) x - (J.piD x : ℂ) * J.haarIntegral (J.charK j)) := by
-      funext x
-      simp only [Finset.sum_apply]
-      have hSumLin : J.charSumC (∑ j ∈ s, c j • J.charK j) x =
-          ∑ j ∈ s, c j * J.charSumC (J.charK j) x := by
-        unfold JointSatoTateContext.charSumC
-        have hpt : ∀ v, (∑ j ∈ s, c j • J.charK j) (J.frobK v) =
-            ∑ j ∈ s, c j * J.charK j (J.frobK v) := fun v => by simp
-        simp_rw [hpt]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ => by rw [← Finset.mul_sum]
-      have hIntLin : J.haarIntegral (∑ j ∈ s, c j • J.charK j) =
-          ∑ j ∈ s, c j * J.haarIntegral (J.charK j) := by
-        unfold JointSatoTateContext.haarIntegral
-        have hmul : J.indicatorCont * (∑ j ∈ s, c j • J.charK j) =
-            ∑ j ∈ s, c j • (J.indicatorCont * J.charK j) := by
-          ext k
-          simp only [ContinuousMap.mul_apply, ContinuousMap.coe_sum, Finset.sum_apply,
-            ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ => by ring
-        rw [hmul, map_sum]
-        refine Finset.sum_congr rfl fun j _ => by rw [map_smul, smul_eq_mul]
-      rw [hSumLin, hIntLin, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => by ring
-    rw [hEq]
-    exact Asymptotics.IsBigO.sum fun j _ => (hAllCharO j).const_mul_left (c j)
-  refine ⟨hMuNN, hMuLe1, hNonemptyIff, hEmpty, hCombCharO, hPiDCAsymp, fun hNe f hf => ?_⟩
-  -- Unconditional conditional Haar equidistribution for EVERY f : C(J.K, ℂ)!
-  have hMuPos : 0 < J.muC := hNonemptyIff.mp hNe
-  have hMuNe : (J.muC : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hMuPos.ne'
-  have hDen := joint_piDC_div_tendsto J hPiDCAsymp
-  -- Step A: Convergence for every single character J.charK j
-  have hCharTend : ∀ j : J.CharIdx,
-      Tendsto (fun x : ℝ => J.charSumC (J.charK j) x / (J.piDC x : ℂ)) atTop
-        (nhds (J.haarIntegral (J.charK j) / (J.muC : ℂ))) := by
-    intro j
-    have hNumErr := tendsto_div_piD_zero_of_isBigO
-      (fun x => J.charSumC (J.charK j) x - (J.piD x : ℂ) * J.haarIntegral (J.charK j))
-      J.piD (hAllCharO j) J.hPiDGrowth J.hPiDPos
-    have hNum : Tendsto (fun x : ℝ => J.charSumC (J.charK j) x / (J.piD x : ℂ)) atTop
-        (nhds (J.haarIntegral (J.charK j))) := by
-      have h1 : Tendsto (fun x : ℝ =>
-          J.haarIntegral (J.charK j) +
-            (J.charSumC (J.charK j) x - (J.piD x : ℂ) * J.haarIntegral (J.charK j)) /
-              (J.piD x : ℂ))
-          atTop (nhds (J.haarIntegral (J.charK j) + 0)) := tendsto_const_nhds.add hNumErr
-      rw [add_zero] at h1
-      refine h1.congr' ?_
-      filter_upwards [J.hPiDPos] with x hx
-      have hne : (J.piD x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
-      field_simp [hne]
-      ring
-    have hQuot := hNum.div hDen hMuNe
-    refine hQuot.congr' ?_
-    filter_upwards [J.hPiDPos] with x hx
-    have hne : (J.piD x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx.ne'
-    exact div_div_div_cancel_right₀ hne (J.charSumC (J.charK j) x) (J.piDC x : ℂ)
-  -- Step B: Convergence for every finite linear combination ∑ j ∈ s, c j • J.charK j
-  have hLinCombTend : ∀ (s : Finset J.CharIdx) (c : J.CharIdx → ℂ),
-      let app : C(J.K, ℂ) := ∑ j ∈ s, c j • J.charK j
-      Tendsto (fun x : ℝ => J.charSumC app x / (J.piDC x : ℂ)) atTop
-        (nhds (J.haarIntegral app / (J.muC : ℂ))) := by
-    intro s c app
-    have hSumLin : ∀ x : ℝ,
-        J.charSumC app x / (J.piDC x : ℂ) =
-          ∑ j ∈ s, c j * (J.charSumC (J.charK j) x / (J.piDC x : ℂ)) := by
-      intro x
-      unfold JointSatoTateContext.charSumC
-      have h1 : (∑ v ∈ (J.samples x).filter (fun v => J.projQ (J.frobK v) ∈ J.C), app (J.frobK v)) =
-          ∑ j ∈ s, c j * ∑ v ∈ (J.samples x).filter (fun v => J.projQ (J.frobK v) ∈ J.C),
-            J.charK j (J.frobK v) := by
-        have hpt : ∀ v, app (J.frobK v) = ∑ j ∈ s, c j * J.charK j (J.frobK v) := by
-          intro v; simp [app]
-        simp_rw [hpt]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ => by rw [← Finset.mul_sum]
-      rw [h1, Finset.sum_div]
-      refine Finset.sum_congr rfl fun j _ => by ring
-    have hIntLin : J.haarIntegral app / (J.muC : ℂ) =
-        ∑ j ∈ s, c j * (J.haarIntegral (J.charK j) / (J.muC : ℂ)) := by
-      unfold JointSatoTateContext.haarIntegral
-      have hmul : J.indicatorCont * app = ∑ j ∈ s, c j • (J.indicatorCont * J.charK j) := by
-        ext k
-        simp only [app, ContinuousMap.mul_apply, ContinuousMap.coe_sum, Finset.sum_apply,
-          ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => by ring
-      rw [hmul, map_sum, Finset.sum_div]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [map_smul, smul_eq_mul]
-      ring
-    simp_rw [hSumLin, hIntLin]
-    exact tendsto_finsetSum s fun j _ => (hCharTend j).const_mul (c j)
-  -- Step C: Eventual positivity of piDC x and ε/3 approximation from hCharDense + hHaarAbs + hHaarMono
-  have hPiDCPos : ∀ᶠ x in atTop, 0 < J.piDC x := by
-    have hRe : Tendsto (fun x : ℝ => J.piDC x / J.piD x) atTop (nhds J.muC) := by
-      have h0 := (Complex.continuous_re.tendsto _).comp hDen
-      refine h0.congr fun x => ?_
-      change ((J.piDC x : ℂ) / (J.piD x : ℂ)).re = J.piDC x / J.piD x
-      rw [← Complex.ofReal_div, Complex.ofReal_re]
-    have hHalf : ∀ᶠ x in atTop, J.muC / 2 < J.piDC x / J.piD x :=
-      hRe.eventually (lt_mem_nhds (half_lt_self hMuPos))
-    filter_upwards [hHalf, J.hPiDPos] with x hgt hpos
-    have hpos' : 0 < J.piD x := hpos
-    have hprod : 0 < (J.piDC x / J.piD x) * J.piD x := mul_pos (by linarith) hpos'
-    rwa [div_mul_cancel₀ _ hpos'.ne'] at hprod
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  have hδ : 0 < ε / 3 := by linarith
-  obtain ⟨s, c, hUnifRaw⟩ := J.hCharDense f hf (ε / 3) hδ
-  let app : C(J.K, ℂ) := ∑ j ∈ s, c j • J.charK j
-  have hUnif : ∀ k : J.K, ‖f k - app k‖ ≤ ε / 3 := by
-    intro k
-    simpa [app] using hUnifRaw k
-  have hAppTend := hLinCombTend s c
-  rw [Metric.tendsto_atTop] at hAppTend
-  obtain ⟨N₁, hN₁⟩ := hAppTend (ε / 3) hδ
-  obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp hPiDCPos
-  refine ⟨max N₁ N₂, fun x hx => ?_⟩
-  have hx₁ : N₁ ≤ x := le_trans (le_max_left _ _) hx
-  have hx₂ : N₂ ≤ x := le_trans (le_max_right _ _) hx
-  have hposC : 0 < J.piDC x := hN₂ x hx₂
-  set Fx := (J.samples x).filter (fun v => J.projQ (J.frobK v) ∈ J.C)
-  have hcardC : (Fx.card : ℝ) = J.piDC x := rfl
-  have hStep1 : ‖J.charSumC f x / (J.piDC x : ℂ) - J.charSumC app x / (J.piDC x : ℂ)‖ ≤ ε / 3 := by
-    unfold JointSatoTateContext.charSumC
-    rw [← sub_div, ← Finset.sum_sub_distrib, norm_div, Complex.norm_real,
-      Real.norm_of_nonneg hposC.le]
-    calc ‖∑ v ∈ Fx, (f (J.frobK v) - app (J.frobK v))‖ / J.piDC x
-        ≤ (∑ v ∈ Fx, ‖f (J.frobK v) - app (J.frobK v)‖) / J.piDC x :=
-          div_le_div_of_nonneg_right (norm_sum_le _ _) hposC.le
-      _ ≤ (∑ _v ∈ Fx, (ε / 3)) / J.piDC x :=
-          div_le_div_of_nonneg_right (Finset.sum_le_sum fun v _ => hUnif _) hposC.le
-      _ = ((Fx.card : ℝ) * (ε / 3)) / J.piDC x := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ = ε / 3 := by rw [hcardC, mul_div_cancel_left₀ _ hposC.ne']
-  have hStep2 : ‖J.charSumC app x / (J.piDC x : ℂ) - J.haarIntegral app / (J.muC : ℂ)‖ < ε / 3 := by
-    simpa [dist_eq_norm] using hN₁ x hx₁
-  have hHaarErr : ‖J.haarIntegral (f - app)‖ ≤ (ε / 3) * J.muC := by
-    unfold JointSatoTateContext.haarIntegral
-    let diffK : C(J.K, ℂ) := J.indicatorCont * (f - app)
-    have h1 := J.hHaarAbs diffK
-    have h2 := J.hHaarMono
-      ⟨fun k => (‖diffK k‖ : ℂ), Complex.continuous_ofReal.comp diffK.continuous.norm⟩
-      (((ε / 3 : ℝ) : ℂ) • J.indicatorCont)
-      (fun k => by
-        simp only [diffK, ContinuousMap.coe_mk, ContinuousMap.mul_apply, ContinuousMap.sub_apply,
-          ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, JointSatoTateContext.indicatorCont,
-          Complex.ofReal_re]
-        by_cases hk : J.projQ k ∈ J.C
-        · simp only [hk, ↓reduceIte, one_mul, mul_one, Complex.ofReal_re]
-          exact hUnif k
-        · simp [hk])
-    have h3 : (J.haarK (((ε / 3 : ℝ) : ℂ) • J.indicatorCont)).re = (ε / 3) * J.muC := by
-      rw [map_smul, smul_eq_mul, joint_haarK_indicator_eq_muC J,
-        ← Complex.ofReal_mul, Complex.ofReal_re]
-    linarith
-  have hStep3 : ‖J.haarIntegral app / (J.muC : ℂ) - J.haarIntegral f / (J.muC : ℂ)‖ ≤ ε / 3 := by
-    have hlin : J.haarIntegral f - J.haarIntegral app = J.haarIntegral (f - app) := by
-      unfold JointSatoTateContext.haarIntegral
-      rw [← map_sub]
-      congr 1
-      ext k
-      simp only [ContinuousMap.sub_apply, ContinuousMap.mul_apply]
-      ring
-    rw [← sub_div, norm_div, Complex.norm_real, Real.norm_of_nonneg hMuPos.le, norm_sub_rev, hlin]
-    calc ‖J.haarIntegral (f - app)‖ / J.muC
-        ≤ ((ε / 3) * J.muC) / J.muC := div_le_div_of_nonneg_right hHaarErr hMuPos.le
-      _ = ε / 3 := mul_div_cancel_right₀ _ hMuPos.ne'
-  rw [dist_eq_norm]
-  calc ‖J.charSumC f x / (J.piDC x : ℂ) - J.haarIntegral f / (J.muC : ℂ)‖
-      = ‖(J.charSumC f x / (J.piDC x : ℂ) - J.charSumC app x / (J.piDC x : ℂ)) +
-          ((J.charSumC app x / (J.piDC x : ℂ) - J.haarIntegral app / (J.muC : ℂ)) +
-          (J.haarIntegral app / (J.muC : ℂ) - J.haarIntegral f / (J.muC : ℂ)))‖ := by
-        congr 1; ring
-    _ ≤ ‖J.charSumC f x / (J.piDC x : ℂ) - J.charSumC app x / (J.piDC x : ℂ)‖ +
-        ‖(J.charSumC app x / (J.piDC x : ℂ) - J.haarIntegral app / (J.muC : ℂ)) +
-          (J.haarIntegral app / (J.muC : ℂ) - J.haarIntegral f / (J.muC : ℂ))‖ :=
-      norm_add_le _ _
-    _ ≤ ‖J.charSumC f x / (J.piDC x : ℂ) - J.charSumC app x / (J.piDC x : ℂ)‖ +
-        (‖J.charSumC app x / (J.piDC x : ℂ) - J.haarIntegral app / (J.muC : ℂ)‖ +
-          ‖J.haarIntegral app / (J.muC : ℂ) - J.haarIntegral f / (J.muC : ℂ)‖) :=
-      add_le_add le_rfl (norm_add_le _ _)
-    _ < ε := by linarith
-
-theorem theorem_3_5_pushforward_forms (P : FormPushforwardContext) :
-    P.pushforwardHaarC 1 = (P.base.muC : ℂ) ∧
-    (P.base.C.Nonempty → ∀ f : C(P.G', ℂ), IsClassFunction f →
-      Tendsto (fun x : ℝ => P.formCharSumC f x / (P.base.piDC x : ℂ)) atTop
-        (nhds (P.pushforwardHaarC f / (P.base.muC : ℂ)))) := by
-  have hBase := theorem_3_5_joint_sato_tate P.base
-  refine ⟨?_, fun hNe f hf => ?_⟩
-  · unfold FormPushforwardContext.pushforwardHaarC
-    have h1 : P.base.indicatorCont * (1 : C(P.G', ℂ)).comp ⟨P.φ, P.hCont⟩ = P.base.indicatorCont := by
-      ext k; simp
-    rw [h1]
-    exact joint_haarK_indicator_eq_muC P.base
-  · have hClass : IsClassFunction (f.comp ⟨P.φ, P.hCont⟩) := fun g k => by
-      simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, map_mul, map_inv]
-      exact hf (P.φ g) (P.φ k)
-    exact hBase.2.2.2.2.2.2 hNe (f.comp ⟨P.φ, P.hCont⟩) hClass
-
-private lemma clifford_orbit_traceH_eq_traceK {Place : Type}
-    (C : CliffordOrbitContext Place) (v : Place) :
-    C.traceH v 1 = C.traceK v 1 := by
-  classical
-  unfold CliffordOrbitContext.traceH CliffordOrbitContext.traceK
-  refine Finset.sum_congr rfl fun o _ => Finset.sum_congr rfl fun y _ => ?_
-  by_cases hFix : C.fixedCoset o v 1 y
-  · simp only [hFix, ↓reduceDIte]
-    have hFixSmul : C.frobLabel v • y = y := by
-      have hmem : (Quotient.out y)⁻¹ * (C.frobLabel v) ^ 1 * Quotient.out y ∈ C.stab o := hFix
-      rw [pow_one] at hmem
-      have hinv : (Quotient.out y)⁻¹ * ((C.frobLabel v)⁻¹ * Quotient.out y) ∈ C.stab o := by
-        simpa [mul_assoc] using (C.stab o).inv_mem hmem
-      have hmk := QuotientGroup.eq.mpr hinv
-      have h1 : (C.frobLabel v)⁻¹ • y = y := by
-        change (QuotientGroup.mk (Quotient.out y) : C.signTorus.GD ⧸ C.stab o) =
-          (C.frobLabel v)⁻¹ • (QuotientGroup.mk (Quotient.out y) : C.signTorus.GD ⧸ C.stab o) at hmk
-        rw [QuotientGroup.out_eq' y] at hmk
-        exact hmk.symm
-      have := congrArg (C.frobLabel v • ·) h1
-      simpa [smul_inv_smul] using this.symm
-    have hTrEq : Matrix.trace (orbitMatrixProd (C.stepH o v) (C.frobLabel v) 1 y) =
-        Matrix.trace (orbitMatrixProd (C.stepK o v) (C.frobLabel v) 1 y) := by
-      simp only [orbitMatrixProd, pow_zero, one_smul, Matrix.mul_one, C.hStepConj o v y, hFixSmul]
-      rw [Matrix.trace_mul_cycle, C.hConjInv' o v y, Matrix.one_mul]
-    have hMonEq : monomialCharacter (C.nLift o)
-          (fun i => orbitScalarProd (fun z => C.stepEH o v z i) (C.frobLabel v) 1 y) =
-        monomialCharacter (C.nLift o)
-          (fun i => orbitScalarProd (fun z => C.stepEK o v z i) (C.frobLabel v) 1 y) := by
-      unfold monomialCharacter
-      refine Finset.prod_congr rfl fun i _ => ?_
-      by_cases hni : C.nLift o i = 0
-      · simp [hni]
-      · have hper1 : Function.minimalPeriod
-            (fun q : C.signTorus.GD ⧸ C.stab o => C.frobLabel v • q) y = 1 :=
-          Function.minimalPeriod_eq_one_iff_isFixedPt.mpr hFixSmul
-        have hAgree := C.hFirstReturnCMAgree o v y i (C.hNLiftSurv o i hni)
-        rw [hper1] at hAgree
-        dsimp only
-        rw [hAgree]
-    rw [hTrEq, hMonEq]
-  · simp [hFix]
-
-private lemma clifford_invDimH_eq_invDimK {Place : Type}
-    (C : CliffordOrbitContext Place) :
-    C.invDimH = C.invDimK := by
-  unfold CliffordOrbitContext.invDimH CliffordOrbitContext.invDimK
-  refine Finset.sum_congr rfl fun o _ => ?_
-  by_cases ht : C.isTrivialBType o
-  · simp only [ht, ↓reduceIte]
-    let e : (C.rho o).inducedFixedSubspace (C.stab o) ≃ₗ[ℂ] (C.rho o).fixedSubspace :=
-      { toFun := fun f => ⟨f.1 1, fun s => by
-          have h1 := f.2.1 1 s⁻¹
-          have h2 := f.2.2 (s⁻¹ : C.signTorus.GD) 1
-          simp only [one_mul, mul_one, inv_inv, Subgroup.coe_inv] at h1 h2
-          rw [h2] at h1
-          exact h1.symm⟩
-        invFun := fun v => ⟨fun _ => v.1, fun _ s => (v.2 s⁻¹).symm, fun _ _ => rfl⟩
-        map_add' := fun _ _ => rfl
-        map_smul' := fun _ _ => rfl
-        left_inv := fun f => Subtype.ext (funext fun x => by
-          have := f.2.2 x 1
-          simpa using this.symm)
-        right_inv := fun _ => rfl }
-    exact (LinearEquiv.finrank_eq e).symm
-  · simp [ht]
-
-theorem theorem_3_5_all_rep_sato_tate_application (A : AllRepJointSatoTateContext) :
-    (∀ (d : ℕ) (U : UnitaryMatrixRep A.K d)
-      (hCont : Continuous (fun k : A.K => Matrix.trace (U.ρ k))),
-      (fun x : ℝ =>
-        A.charSumC ⟨fun k => Matrix.trace (U.ρ k), hCont⟩ x -
-          (A.piD x : ℂ) *
-            A.haarIntegral ⟨fun k => Matrix.trace (U.ρ k), hCont⟩)
-        =O[atTop] (fun x : ℝ => Real.sqrt x * Real.log (2 * x))) ∧
-    (A.C.Nonempty → ∀ f : C(A.K, ℂ), IsClassFunction f →
-      Tendsto (fun x : ℝ => A.charSumC f x / (A.piDC x : ℂ))
-        atTop (nhds (A.haarIntegral f / (A.muC : ℂ)))) ∧
-    (∀ (G' : Type) [Group G'] [TopologicalSpace G'] [CompactSpace G'] [IsTopologicalGroup G']
-      (φ : A.K →* G') (hCont : Continuous φ) (_hSurj : Function.Surjective φ),
-      A.haarK (A.indicatorCont * (1 : C(G', ℂ)).comp ⟨φ, hCont⟩) = (A.muC : ℂ) ∧
-      (A.C.Nonempty → ∀ f : C(G', ℂ), IsClassFunction f →
-        Tendsto (fun x : ℝ =>
-          (∑ v ∈ (A.samples x).filter (fun v => A.projQ (A.frobK v) ∈ A.C),
-            f (φ (A.frobK v))) / (A.piDC x : ℂ))
-          atTop (nhds (A.haarK (A.indicatorCont * f.comp ⟨φ, hCont⟩) / (A.muC : ℂ))))) := by
-  let J : JointSatoTateContext :=
-    { scope := A.scope
-      K := A.K
-      Q := A.Q
-      projQ := A.projQ
-      hProjCont := A.hProjCont
-      hProjSurj := A.hProjSurj
-      C := A.C
-      hConjInv := A.hConjInv
-      numChars := A.numChars
-      coeff := A.coeff
-      χ := A.χ
-      hIndicatorExpand := A.hIndicatorExpand
-      haarK := A.haarK
-      hHaarOne := A.hHaarOne
-      hHaarLeftInv := A.hHaarLeftInv
-      hHaarAbs := A.hHaarAbs
-      hHaarMono := A.hHaarMono
-      Sample := A.Sample
-      samples := A.samples
-      frobK := A.frobK
-      CharIdx := A.IrredIdx
-      charK := A.irredChar
-      hCharClass := A.hIrredClass
-      hCharDense := A.hIrredDense
-      charField := fun j i => (A.repComp j i).complementField
-      hAllCharSum := fun j i x => by
-        rw [A.hRepHaarEqInv j i, A.hRepSameSampleSum j i x]
-        have hpt : ∀ v : A.Sample,
-            (A.repComp j i).complementField.bD (A.placeOf j i v) 1 =
-              A.χ i (A.projQ (A.frobK v)) * A.irredChar j (A.frobK v) -
-                ((A.repComp j i).clifford.invDimK : ℂ) := by
-          intro v
-          rw [(A.repComp j i).hComplementTrace (A.placeOf j i v) 1 le_rfl,
-            clifford_orbit_traceH_eq_traceK (A.repComp j i).clifford (A.placeOf j i v),
-            clifford_invDimH_eq_invDimK (A.repComp j i).clifford,
-            A.hRepTraceK j i v]
-        simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-          Complex.ofReal_natCast]
-        ring
-      trivField := fun i => (A.trivComp i).complementField
-      hTrivFieldSum := fun i x => by
-        rw [A.hTrivHaarEqInv i, A.hTrivSameSampleSum i x]
-        have hpt : ∀ v : A.Sample,
-            (A.trivComp i).complementField.bD (A.trivPlaceOf i v) 1 =
-              A.χ i (A.projQ (A.frobK v)) - ((A.trivComp i).clifford.invDimK : ℂ) := by
-          intro v
-          rw [(A.trivComp i).hComplementTrace (A.trivPlaceOf i v) 1 le_rfl,
-            clifford_orbit_traceH_eq_traceK (A.trivComp i).clifford (A.trivPlaceOf i v),
-            clifford_invDimH_eq_invDimK (A.trivComp i).clifford,
-            A.hTrivTraceK i v]
-        simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-          Complex.ofReal_natCast]
-        ring
-      hPiDGrowth := A.hPiDGrowth
-      hPiDPos := A.hPiDPos }
-  have hBase := theorem_3_5_joint_sato_tate J
-  refine ⟨fun d U hCont => ?_, hBase.2.2.2.2.2.2,
-    fun G' _ _ _ _ φ hCont hSurj => theorem_3_5_pushforward_forms
-      { base := J, G' := G', φ := φ, hCont := hCont, hSurj := hSurj }⟩
-  obtain ⟨s, mult, hEq⟩ := A.hExactDecomp d U hCont
-  let fU : C(A.K, ℂ) := ⟨fun k => Matrix.trace (U.ρ k), hCont⟩
-  have hFunEq : fU = ∑ j ∈ s, (mult j : ℂ) • A.irredChar j := by
-    ext k
-    change Matrix.trace (U.ρ k) = (∑ j ∈ s, (mult j : ℂ) • A.irredChar j) k
-    rw [ContinuousMap.coe_sum, Finset.sum_apply]
-    simp only [ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul]
-    exact hEq k
-  change (fun x : ℝ =>
-      J.charSumC fU x - (J.piD x : ℂ) * J.haarIntegral fU) =O[atTop] _
-  rw [hFunEq]
-  exact hBase.2.2.2.2.1 s (fun j => (mult j : ℂ))
-
-/-! ### Noncrossing pairings: SL_2-invariance, leading-word independence & spanning (Thm. 3.6) -/
+/-! ### Part 0: SL_2(ℚ)-invariance and leading-word linear independence -/
 
 private lemma partner_lt_of_not_lt {m : ℕ} (P : NoncrossingPairing m)
     {i : Fin (2 * m)} (h : ¬ i < P.partner i) : P.partner i < i :=
@@ -1073,7 +390,7 @@ private theorem altTensor_linearIndependent (m : ℕ) :
   rw [hsplit, altTensor_leadingWord P₀, mul_one] at heval
   exact hP₀_ne heval
 
-theorem theorem_3_6_catalan_sl2_invariants (m : ℕ) :
+private theorem catalan_sl2_invariants_aux (m : ℕ) :
     (m + 1) * sl2InvMultiplicity m = Nat.choose (2 * m) m ∧
     0 < sl2InvMultiplicity m ∧
     (∀ (P : NoncrossingPairing m) (A : Matrix (Fin 2) (Fin 2) ℚ),
@@ -1595,7 +912,7 @@ theorem noncrossingPairing_card_eq_sl2InvMultiplicity (m : ℕ) :
   have h1 : (m + 1) * catalan m = Nat.choose (2 * m) m := by
     rw [succ_mul_catalan_eq_centralBinom, Nat.centralBinom_eq_two_mul_choose]
   have h2 : (m + 1) * sl2InvMultiplicity m = Nat.choose (2 * m) m :=
-    (theorem_3_6_catalan_sl2_invariants m).1
+    (catalan_sl2_invariants_aux m).1
   exact Nat.eq_of_mul_eq_mul_left (Nat.succ_pos m) (h1.trans h2.symm)
 
 /-! ### Part 2: Unconditional `Module.finrank ℚ (sl2TensorInvSubspace m) ≤ sl2InvMultiplicity m` -/
@@ -2113,9 +1430,9 @@ theorem finrank_sl2TensorInvSubspace_eq (m : ℕ) :
     Module.finrank ℚ (sl2TensorInvSubspace m) = sl2InvMultiplicity m := by
   have hle := finrank_sl2TensorInvSubspace_le m
   have hge : Nat.card (NoncrossingPairing m) ≤ Module.finrank ℚ (sl2TensorInvSubspace m) := by
-    have hLI := (theorem_3_6_catalan_sl2_invariants m).2.2.2.1
+    have hLI := (catalan_sl2_invariants_aux m).2.2.2.1
     have hMem : ∀ P : NoncrossingPairing m, P.altTensor ∈ sl2TensorInvSubspace m :=
-      fun P => (theorem_3_6_catalan_sl2_invariants m).2.2.1 P
+      fun P => (catalan_sl2_invariants_aux m).2.2.1 P
     have hSpanLe : Submodule.span ℚ (Set.range (fun P : NoncrossingPairing m => P.altTensor)) ≤
         sl2TensorInvSubspace m := by
       rw [Submodule.span_le]; rintro _ ⟨P, rfl⟩; exact hMem P
@@ -2132,12 +1449,12 @@ theorem finrank_sl2TensorInvSubspace_eq (m : ℕ) :
 theorem span_altTensor_eq_sl2TensorInvSubspace (m : ℕ) :
     Submodule.span ℚ (Set.range (fun P : NoncrossingPairing m => P.altTensor)) =
       sl2TensorInvSubspace m := by
-  refine (theorem_3_6_catalan_sl2_invariants m).2.2.2.2 (sl2TensorInvSubspace m)
-    (fun P => (theorem_3_6_catalan_sl2_invariants m).2.2.1 P) ?_
+  refine (catalan_sl2_invariants_aux m).2.2.2.2 (sl2TensorInvSubspace m)
+    (fun P => (catalan_sl2_invariants_aux m).2.2.1 P) ?_
   rw [noncrossingPairing_card_eq_sl2InvMultiplicity]
   exact finrank_sl2TensorInvSubspace_le m
 
-theorem theorem_3_6_sl2_invariants_unconditional (m : ℕ) :
+theorem sl2_invariants_unconditional (m : ℕ) :
     Nat.card (NoncrossingPairing m) = sl2InvMultiplicity m ∧
     Module.finrank ℚ (sl2TensorInvSubspace m) = sl2InvMultiplicity m ∧
     Submodule.span ℚ (Set.range (fun P : NoncrossingPairing m => P.altTensor)) =
@@ -2146,176 +1463,24 @@ theorem theorem_3_6_sl2_invariants_unconditional (m : ℕ) :
    finrank_sl2TensorInvSubspace_eq m,
    span_altTensor_eq_sl2TensorInvSubspace m⟩
 
-/-! ### Graded Kunneth-parity + PROVED noncrossing-pairing spanning & descent (Theorem 3.6) -/
+/-- Combined unconditional rational noncrossing basis theorem in library types, for all even
+degrees `2 * m` (`m : ℕ`, explicitly including `m = 0` with empty product equal to `1`). -/
+theorem rational_noncrossing_sl2_invariant_basis (m : ℕ) :
+    (m + 1) * sl2InvMultiplicity m = Nat.choose (2 * m) m ∧
+    0 < sl2InvMultiplicity m ∧
+    (m = 0 → ∀ (P : NoncrossingPairing m) (w : Fin (2 * m) → Fin 2), P.altTensor w = 1) ∧
+    (∀ (P : NoncrossingPairing m) (A : Matrix (Fin 2) (Fin 2) ℚ),
+      A.det = 1 → sl2TensorAct A P.altTensor = P.altTensor) ∧
+    LinearIndependent ℚ (fun P : NoncrossingPairing m => P.altTensor) ∧
+    Nat.card (NoncrossingPairing m) = sl2InvMultiplicity m ∧
+    Module.finrank ℚ (sl2TensorInvSubspace m) = sl2InvMultiplicity m ∧
+    Submodule.span ℚ (Set.range (fun P : NoncrossingPairing m => P.altTensor)) =
+      sl2TensorInvSubspace m := by
+  have h1 := catalan_sl2_invariants_aux m
+  have h2 := sl2_invariants_unconditional m
+  refine ⟨h1.1, h1.2.1, ?_, h1.2.2.1, h1.2.2.2.1, h2.1, h2.2.1, h2.2.2⟩
+  intro hm P w
+  subst hm
+  simp [NoncrossingPairing.altTensor]
 
-private lemma gradedCupFold_mem_algY (C : IsogenyGaloisDescentContext)
-    (d₀ : ℕ) : ∀ (p : ℕ) (ys : Fin p → C.H_Y 2) (z : C.H_Y d₀),
-    (∀ i, ys i ∈ C.deg2Lefschetz) → z ∈ C.AlgY d₀ →
-    gradedCupFold C.cupProd d₀ p ys z ∈ C.AlgY (d₀ + 2 * p)
-  | 0, _, z, _, hz => by
-    simp only [gradedCupFold]
-    exact hz
-  | p + 1, ys, z, hys, hz => by
-    simp only [gradedCupFold]
-    exact C.hAlgCup _ (gradedCupFold_mem_algY C d₀ p (fun i => ys i.castSucc) z
-      (fun i => hys i.castSucc) hz) _ (C.hDeg2Alg (hys (Fin.last p)))
-
-private lemma gradedCupMulti_mem_algY (C : IsogenyGaloisDescentContext)
-    (d₀ : ℕ) : ∀ (r : ℕ) (qs : Fin r → ℕ)
-    (xs : ∀ i : Fin r, C.H_Y (2 * qs i)) (z : C.H_Y d₀),
-    (∀ i : Fin r, xs i ∈ C.AlgY (2 * qs i)) → z ∈ C.AlgY d₀ →
-    gradedCupMulti C.cupProd d₀ r qs xs z ∈ C.AlgY (gradedCupDeg d₀ r qs)
-  | 0, _, _, z, _, hz => by
-    simp only [gradedCupMulti, gradedCupDeg]
-    exact hz
-  | r + 1, qs, xs, z, hxs, hz => by
-    simp only [gradedCupMulti, gradedCupDeg]
-    exact C.hAlgCup _ (gradedCupMulti_mem_algY C d₀ r (fun i => qs i.castSucc)
-      (fun i => xs i.castSucc) z (fun i => hxs i.castSucc) hz) _ (hxs (Fin.last r))
-
-private lemma algY_cast (C : IsogenyGaloisDescentContext) {d₁ d₂ : ℕ} (h : d₁ = d₂)
-    {x : C.H_Y d₁} (hx : x ∈ C.AlgY d₁) :
-    (h ▸ x : C.H_Y d₂) ∈ C.AlgY d₂ := by
-  subst h
-  exact hx
-
-theorem theorem_3_6_isogeny_galois_descent (C : IsogenyGaloisDescentContext) :
-    (∀ a : Fin (2 * C.j + 1), Odd (a : ℕ) → C.kunnethTerm a = ⊥) ∧
-    C.AlgY_top = ⊤ ∧
-    (∀ v : C.V_X, C.galoisAvg v ∈ C.tateSubspace) ∧
-    (∀ v ∈ C.AlgY_top.map C.pull, C.galoisAvg v ∈ C.rationalCycleSubspace) ∧
-    (∀ v ∈ C.tateSubspace, ∃ w ∈ C.AlgY_top.map C.pull, C.galoisAvg w = v) ∧
-    (C.AlgY_top.map C.pull).map C.galoisAvgLinear = C.rationalCycleSubspace ∧
-    C.rationalCycleSubspace = C.tateSubspace ∧
-    Module.finrank ℚ C.rationalCycleSubspace = Module.finrank ℚ C.tateSubspace := by
-  have hcard_ne : (Fintype.card C.G : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  -- 1. Odd-degree SL_2-invariants on Y vanish
-  have hOddZero : ∀ a : Fin (2 * C.j + 1), Odd (a : ℕ) → C.kunnethTerm a = ⊥ := by
-    intro a hodd
-    rw [eq_bot_iff]
-    intro v hv
-    have hfix := C.hCentralSL2Fix a v hv
-    rw [hodd.neg_one_pow, neg_one_smul] at hfix
-    have h2v : (2 : ℚ) • v = 0 := by
-      have hsub : v - (-v) = 0 := sub_eq_zero.mpr hfix.symm
-      rw [sub_neg_eq_add, ← two_smul ℚ v] at hsub
-      exact hsub
-    have hv0 : v = 0 := (smul_eq_zero.mp h2v).resolve_left (by norm_num)
-    simp [hv0]
-  -- 2. Derive AlgY_top = ⊤ using our UNCONDITIONALLY PROVED NoncrossingPairing SL_2-invariant spanning!
-  have hNonCMAlg : ∀ (q : ℕ) (ι : C.nonCMIdx q),
-      (sl2TensorInvSubspace q).map (C.nonCMInvMap q ι) ≤ C.AlgY (2 * q) := by
-    intro q ι
-    have hSpan := (theorem_3_6_sl2_invariants_unconditional q).2.2
-    rw [← hSpan, Submodule.map_span, Submodule.span_le]
-    rintro _ ⟨_, ⟨P, rfl⟩, rfl⟩
-    obtain ⟨ys, hys, hEq⟩ := C.hAltToLefschetz q ι P
-    rw [hEq]
-    exact algY_cast C (show 0 + 2 * q = 2 * q by omega)
-      (gradedCupFold_mem_algY C 0 q ys C.unitH0 hys C.hUnitAlg)
-  have hAlgTop : C.AlgY_top = ⊤ := by
-    rw [eq_top_iff, ← C.hKunnethSpan, iSup_le_iff]
-    intro a
-    rcases Nat.even_or_odd (a : ℕ) with ⟨p, hp⟩ | hodd
-    · have hlt : 2 * p < 2 * C.j + 1 := by omega
-      have haEq : a = ⟨2 * p, hlt⟩ := Fin.ext (by dsimp; omega)
-      rw [haEq]
-      refine (C.hEvenKunnethCup p hlt).trans (Submodule.span_le.mpr ?_)
-      rintro v ⟨r, qs, hDeg, ι, xs, z, _, hxs, hz, rfl⟩
-      exact algY_cast C hDeg
-        (gradedCupMulti_mem_algY C (2 * (C.j - p)) r qs xs z
-          (fun i => hNonCMAlg (qs i) (ι i) (hxs i))
-          (C.hCMAlg (2 * (C.j - p)) hz))
-    · rw [hOddZero a hodd]
-      exact bot_le
-  -- 3. Galois averaging projection onto invariants, image = rationalCycleSubspace = tateSubspace
-  have hAvgFixed : ∀ v : C.V_X, C.galoisAvg v ∈ C.tateSubspace := by
-    intro v g
-    simp only [IsogenyGaloisDescentContext.galoisAvg, map_smul, map_sum]
-    congr 1
-    simp_rw [← C.hActMul]
-    exact Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun _ => rfl)
-  have hAvgAlg : ∀ v ∈ C.AlgY_top.map C.pull, C.galoisAvg v ∈ C.rationalCycleSubspace := by
-    intro v hv
-    refine ⟨?_, hAvgFixed v⟩
-    simp only [IsogenyGaloisDescentContext.galoisAvg]
-    exact Submodule.smul_mem _ _ (Submodule.sum_mem _ fun g _ => C.hAlgStable g v hv)
-  have hPullSurj : ∀ v : C.V_X, v ∈ C.AlgY_top.map C.pull := by
-    intro v
-    have hpush : C.push v ∈ C.AlgY_top := by
-      rw [hAlgTop]
-      exact Submodule.mem_top
-    have hdegNe : (C.deg : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by have := C.hDegPos; omega)
-    refine ⟨(C.deg : ℚ)⁻¹ • C.push v, Submodule.smul_mem _ _ hpush, ?_⟩
-    rw [map_smul, C.hPullPush v, smul_smul, inv_mul_cancel₀ hdegNe, one_smul]
-  have hSurj : ∀ v ∈ C.tateSubspace, ∃ w ∈ C.AlgY_top.map C.pull, C.galoisAvg w = v := by
-    intro v hv
-    refine ⟨v, hPullSurj v, ?_⟩
-    have hv' : ∀ g : C.G, C.act g v = v := hv
-    simp only [IsogenyGaloisDescentContext.galoisAvg, hv', Finset.sum_const, Finset.card_univ,
-      ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, inv_mul_cancel₀ hcard_ne, one_smul]
-  have hImgEq : (C.AlgY_top.map C.pull).map C.galoisAvgLinear = C.rationalCycleSubspace := by
-    apply le_antisymm
-    · rintro _ ⟨v, hv, rfl⟩
-      exact hAvgAlg v hv
-    · rintro v ⟨hvAlg, hvFix⟩
-      refine ⟨v, hvAlg, ?_⟩
-      have hv' : ∀ g : C.G, C.act g v = v := hvFix
-      simp only [IsogenyGaloisDescentContext.galoisAvgLinear, LinearMap.coe_mk, AddHom.coe_mk,
-        IsogenyGaloisDescentContext.galoisAvg, hv', Finset.sum_const, Finset.card_univ,
-        ← Nat.cast_smul_eq_nsmul ℚ, smul_smul, inv_mul_cancel₀ hcard_ne, one_smul]
-  have hEq : C.rationalCycleSubspace = C.tateSubspace := by
-    apply le_antisymm inf_le_right
-    intro v hv
-    exact ⟨hPullSurj v, hv⟩
-  exact ⟨hOddZero, hAlgTop, hAvgFixed, hAvgAlg, hSurj, hImgEq, hEq, by rw [hEq]⟩
-
-/-! ### Strong Tate conjecture in every codimension (Theorem 3.6) -/
-
-theorem theorem_3_6_strong_tate
-    (A : StrongTateAnalyticContext) (C : IsogenyGaloisDescentContext)
-    (_hMatchJ : A.j = C.j)
-    (hMatchDim : A.comp.parity.evenInvDim = Module.finrank ℚ C.tateSubspace) :
-    meromorphicOrderAt A.comp.continuedL 1 = -(Module.finrank ℚ C.tateSubspace : ℤ) ∧
-    Module.finrank ℚ C.tateSubspace = Module.finrank ℚ C.rationalCycleSubspace ∧
-    C.rationalCycleSubspace = C.tateSubspace := by
-  have hDesc := theorem_3_6_isogeny_galois_descent C
-  refine ⟨?_, hDesc.2.2.2.2.2.2.2.symm, hDesc.2.2.2.2.2.2.1⟩
-  have h1mem : (1 : ℂ) ∈ HalfPlaneGt ((1 : ℝ) / 2) := by
-    change (1 : ℝ) / 2 < (1 : ℂ).re
-    norm_num
-  have hOpenHalf : IsOpen (HalfPlaneGt ((1 : ℝ) / 2)) :=
-    isOpen_lt continuous_const Complex.continuous_re
-  have hEvenW : Even A.comp.parity.w := by
-    rw [A.hWeightEq]
-    exact ⟨(A.j : ℤ), by ring⟩
-  have hExpDim : expectedInvDim A.comp.parity.w A.comp.parity.evenInvDim =
-      A.comp.parity.evenInvDim := by
-    simp [expectedInvDim, hEvenW]
-  have hIndDiff : DifferentiableOn ℂ A.comp.complementField.induced.logEulerLimit
-      (HalfPlaneGt ((1 : ℝ) / 2)) :=
-    (theorem_2_2_prime_estimates A.comp.complementField.induced).2.2.2.2
-  have hUnitDiff : DifferentiableOn ℂ A.comp.normalizedUnit (HalfPlaneGt ((1 : ℝ) / 2)) :=
-    hIndDiff.cexp
-  have hUnitAnalytic : AnalyticAt ℂ A.comp.normalizedUnit 1 :=
-    hUnitDiff.analyticAt (hOpenHalf.mem_nhds h1mem)
-  have hUnitNeZero : A.comp.normalizedUnit 1 ≠ 0 := Complex.exp_ne_zero _
-  have hZetaMero : MeromorphicAt A.comp.zeta_incomplete 1 := A.comp.hZeta_mero 1 h1mem
-  have hContEq : A.comp.continuedL =
-      A.comp.normalizedUnit * (A.comp.zeta_incomplete ^ A.comp.parity.evenInvDim) := by
-    funext u
-    simp only [PureTensorComparisonContext.continuedL, hExpDim, Pi.mul_apply, Pi.pow_apply]
-  rw [hContEq,
-    meromorphicOrderAt_mul hUnitAnalytic.meromorphicAt (hZetaMero.pow A.comp.parity.evenInvDim)]
-  have hBord : meromorphicOrderAt A.comp.normalizedUnit 1 = (0 : ℤ) :=
-    (tendsto_ne_zero_iff_meromorphicOrderAt_eq_zero hUnitAnalytic.meromorphicAt).mp
-      ⟨A.comp.normalizedUnit 1, hUnitNeZero, hUnitAnalytic.continuousAt.continuousWithinAt⟩
-  have hZpow : meromorphicOrderAt (A.comp.zeta_incomplete ^ A.comp.parity.evenInvDim) 1 =
-      ((-(A.comp.parity.evenInvDim : ℤ)) : WithTop ℤ) := by
-    rw [meromorphicOrderAt_pow hZetaMero, A.hZetaPole1, ← WithTop.coe_natCast, ← WithTop.coe_mul]
-    congr 1
-    simp
-  rw [hBord, hZpow, hMatchDim]
-  exact zero_add _
-
-end RMSatoTate.Proofs
+end RationalNoncrossingBasis

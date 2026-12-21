@@ -1,0 +1,232 @@
+version: "v0.4"
+project:
+  name: "Rational noncrossing basis of SL(2, Q)-invariant tensors in all even degrees"
+  description: >-
+    Source-based formalization (with no priority or novelty claim) of the
+    classical rational noncrossing basis theorem for SL(2, Q)-invariant tensors
+    of every even degree 2m (m : Nat, explicitly including m = 0 with empty
+    product equal to 1) in coefficient arrays (Fin (2 * m) -> Fin 2) -> Q
+    indexed by binary words of length 2m. The sole compared declaration,
+    RationalNoncrossingBasisTarget.rational_noncrossing_sl2_invariant_basis,
+    uses only targeted Mathlib imports, zero custom definitions, zero custom
+    structures, zero external premises, and zero custom axioms. For every
+    natural number m, a noncrossing pairing on Fin (2 * m) is a
+    fixed-point-free involution with no crossing arcs, and its tensor is
+    alternating within each matched pair (+1 on 01, -1 on 10, 0 on equal bits),
+    multiplied once over each arc i < partner i (empty product = 1 when m = 0).
+    Under the diagonal matrix
+    action contracting with A(input, output) (whose common fixed-point space
+    over all determinant-one rational 2 x 2 matrices coincides with the
+    column-contraction convention because transposition permutes SL(2, Q)),
+    Lean proves unconditionally that: (1) (m + 1) * catalanCount = choose(2m, m)
+    and 0 < catalanCount; (2) at m = 0 every pairing tensor evaluates to 1;
+    (3) every noncrossing pairing tensor is fixed by every determinant-one
+    rational 2 x 2 matrix; (4) the noncrossing pairing tensors are linearly
+    independent over Q; (5) the number of noncrossing pairings equals
+    catalanCount; and (6) the independently characterized universal SL(2, Q)
+    fixed-point subspace V exists as a Q-submodule, has dimension equal to
+    catalanCount, and is spanned by the noncrossing pairing tensors (with no
+    arbitrary-subspace dimension-upper-bound hypothesis). This theorem is the
+    multilinear specialization of the classical binary vector-invariant basis
+    theorem of Rumer, Teller, and Weyl (1932), building on Rumer's earlier 1932
+    noncrossing prescription, with an explicit Catalan dimension formula and
+    characteristic-zero tensor basis account in Mihailovs (arXiv:math/9712259,
+    Section 2, Lemma 2, Definition 1, (26)-(27), Theorem 1), and is used in
+    the proof of Theorem 3.6
+    of Dave Goel's preprint Generalized Riemann Hypothesis Proven for Abelian
+    Varieties with Real Multiplication over Totally Real and CM Fields
+    (Zenodo Concept DOI 10.5281/zenodo.25459804; v1 edition
+    10.5281/zenodo.25459805 lines 1036-1049; identical passage in v2 edition
+    10.5281/zenodo.25468064 lines 1035-1048). While Mihailovs
+    derives the dimension upper bound via characters, Lean derives it directly
+    in coordinates via weight-zero support, a unipotent kernel constraint,
+    adjointness, the commutator [D, U] = #1 - #0, and rank-nullity (no
+    priority is claimed for either proof method). Strictly excluded from this
+    entry: odd-degree statements, rational-to-geometric transfer, cycle
+    comparisons, prime estimates, Sato-Tate, Strong Tate, and the Generalized
+    Riemann Hypothesis.
+  authors:
+    - "Dave Goel"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Dave Goel"
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.RT"
+  msc2020:
+    - "05A18"
+    - "13A50"
+    - "15A72"
+    - "20G05"
+sources:
+  - title: "Generalized Riemann Hypothesis Proven for Abelian Varieties with Real Multiplication over Totally Real and CM Fields"
+    authors:
+      - "Dave Goel"
+    id: "10.5281/zenodo.25459804"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.25459804"
+    relationship: "formalizes"
+    note: >-
+      Concept DOI 10.5281/zenodo.25459804; proof of Theorem 3.6 uses this
+      rational noncrossing SL(2, Q)-invariant basis theorem in public v1
+      (edition 10.5281/zenodo.25459805, lines 1036-1049) and identically in
+      public v2 (edition 10.5281/zenodo.25468064, lines 1035-1048). All
+      geometric and arithmetic conclusions of Theorem 3.6 (and the rest of the
+      paper) are outside this entry.
+  - title: "Eine für die Valenztheorie geeignete Basis der binären Vektorinvarianten"
+    authors:
+      - "Georg Rumer"
+      - "Edward Teller"
+      - "Hermann Weyl"
+    type: "paper"
+    location: "https://gdz.p.sub.uni-goettingen.de/iiif/image/gdz:PPN252457811_1932:00000503/full/1100,/0/default.jpg"
+    relationship: "formalizes"
+    note: >-
+      Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
+      Mathematisch-Physikalische Klasse, 1932, pp. 499-504 (Göttingen archive
+      scan of p. 499 at location; volume PPN252457811_1932). Proves the
+      noncrossing basis (spanning and linear independence) and a general
+      counting recurrence for binary vector invariants (without stating the
+      displayed central-binomial Catalan formula); the formalized statement is
+      its multilinear specialization (degree one at every vertex, over Q).
+  - title: "Zur Theorie der Spinvalenz"
+    authors:
+      - "Georg Rumer"
+    type: "paper"
+    location: "https://gdz.p.sub.uni-goettingen.de/iiif/image/gdz:PPN252457811_1932:00000342/full/1100,/0/default.jpg"
+    relationship: "background"
+    note: >-
+      Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen,
+      Mathematisch-Physikalische Klasse, 1932, pp. 337-341 (especially p. 338,
+      note 3; Göttingen archive scan of p. 338 at location; volume
+      PPN252457811_1932). Earlier announcement of the noncrossing pairing
+      prescription, explicitly deferring the proof of completeness and linear
+      independence.
+  - title: "Tensor decompositions for SL(2) and outerplanar graphs"
+    authors:
+      - "Aleksandrs Mihailovs"
+    id: "arXiv:math/9712259"
+    type: "paper"
+    location: "https://arxiv.org/abs/math/9712259"
+    relationship: "independently-proves"
+    note: >-
+      Section 2, Lemma 2 states the explicit Catalan dimension formula in
+      characteristic zero, and Definition 1, equations (26)-(27), and Theorem 1
+      give the closest explicit tensor basis statement (specialized here to Q
+      and slot count 2m). Leading-word triangularity appears in Mihailovs's
+      proof of Theorem 1, whereas Lean proves the dimension upper bound
+      directly in coordinates via weight-zero support, a unipotent kernel
+      constraint, adjointness, a commutator, and rank-nullity rather than
+      character theory (no priority claim is made for either method).
+related_formalizations:
+  - id: "https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/commit/886a1c3c8cd3868c784b0de08c9ab0868e82b2c5"
+    relationship: "builds-on"
+    note: >-
+      Reuses the rational noncrossing pairing definitions (RMSatoTate/Defs/Core.lean)
+      and unconditional proof development (RMSatoTate/Proofs/Section3JointTate.lean)
+      from the public companion commit 886a1c3c8cd3868c784b0de08c9ab0868e82b2c5
+      (v2 companion edition 10.5281/zenodo.25468064). This entry isolates only
+      that invariant-theory development in a standalone two-module library and
+      combines the two companion basis statements (theorem_3_6_catalan_sl2_invariants
+      and theorem_3_6_sl2_invariants_unconditional) into one zero-custom-definition
+      pure-Mathlib target (RationalNoncrossingBasisTarget.rational_noncrossing_sl2_invariant_basis)
+      with no arbitrary-subspace dimension-upper-bound hypothesis, explicit m = 0
+      empty-product evaluation, and all geometric and arithmetic claims removed.
+status:
+  scope: >-
+    RationalNoncrossingBasisTarget.rational_noncrossing_sl2_invariant_basis
+    alone is compared. Zero custom definitions, zero custom structures, zero
+    external premises, and zero custom axioms appear in RegistryChallenge.lean,
+    which imports only targeted Mathlib modules and contains one intentional
+    comparison placeholder. RegistrySolution.lean imports Mathlib together with
+    the standalone RationalNoncrossingBasis proof library (2 modules: Defs.lean
+    and BasisTheorem.lean), with zero open proofs and zero custom axioms. The
+    formalization covers the full rational noncrossing basis theorem for all
+    even degrees 2m (explicitly including m = 0 with empty product equal to 1)
+    and nothing else: odd-degree statements, rational-to-geometric transfer,
+    cycle comparisons, prime estimates, Sato-Tate, Strong Tate, and GRH are
+    strictly excluded.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Google Gemini"
+        - "OpenAI Codex"
+      framework: "n/a"
+      tool_setup: >-
+        Under the author's direction Google Gemini authored and packaged the
+        standalone RationalNoncrossingBasis library and
+        RationalNoncrossingBasisTarget wrapper. Separate OpenAI Codex sessions
+        independently verified the build, replay, and comparator checks and
+        independently audited the mathematical statement, scope, and classical
+        provenance. No human review is claimed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local workstation"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Authored and packaged under the author's direction using Google Gemini,
+    with separate OpenAI Codex sessions performing independent technical
+    verification and independent mathematical and provenance review.
+fidelity:
+  divergences: >-
+    The formalized statement specializes the classical characteristic-zero
+    basis theorem (Rumer-Teller-Weyl 1932 multilinear case; Mihailovs
+    arXiv:math/9712259 Section 2, Theorem 1) to the rational field Q and even
+    tensor degree 2m (including m = 0 with empty product = 1). Lean contracts
+    with A(input, output) rather than column coordinates; because transposition
+    permutes determinant-one matrices, the universal fixed-point subspace is
+    identical under either convention. In place of Mihailovs's character
+    computation (Lemma 2), Lean proves the invariant-dimension upper bound
+    directly in coordinates via weight-zero restriction, a unipotent kernel
+    constraint, adjointness, [D, U] = #1 - #0, and rank-nullity. Only this
+    invariant-theory basis theorem is formalized; all geometric and arithmetic
+    conclusions of Theorem 3.6 and the rest of Goel v1 are excluded.
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "OpenAI Codex"
+  notes: >-
+    Separate OpenAI Codex sessions independently verified the frozen single-target
+    package (fresh build, axiom audit, kernel replay, and comparator checks) and
+    independently reviewed the mathematical statement, scope boundaries, and
+    primary classical provenance (Rumer 1932, Rumer-Teller-Weyl 1932, Mihailovs
+    arXiv:math/9712259, and Goel v1 proof of Theorem 3.6).
+alignment:
+  namespace: "RationalNoncrossingBasisTarget"
+  statements:
+    - source: >-
+        Rational noncrossing SL(2, Q)-invariant basis theorem for all even
+        degrees 2m (including m = 0 with empty product = 1): multilinear
+        specialization of Rumer-Teller-Weyl (1932, pp. 499-504), explicit
+        rational tensor basis of Mihailovs (arXiv:math/9712259, Section 2,
+        Definition 1, (26)-(27), Lemma 2, Theorem 1), and the rational basis
+        step in the proof of Theorem 3.6 of Goel (Concept DOI
+        10.5281/zenodo.25459804; v1 10.5281/zenodo.25459805 lines 1036-1049;
+        v2 10.5281/zenodo.25468064 lines 1035-1048).
+      lean: "RationalNoncrossingBasisTarget.rational_noncrossing_sl2_invariant_basis"
+      module: "RegistryChallenge"
+      status: "proved"
+      note: >-
+        Proves unconditionally over Q for every m : Nat (including m = 0):
+        (m + 1) * catalanCount = choose(2m, m), 0 < catalanCount, empty product
+        = 1 at m = 0, SL(2, Q)-invariance of each noncrossing pairing tensor
+        (alternating within each matched pair) under A(input, output)
+        contraction, linear independence over Q, Nat.card NoncrossingPairing =
+        catalanCount, existence of the independently characterized universal
+        fixed-point submodule V, Module.finrank Q V = catalanCount, and
+        Submodule.span Q (Set.range altTensor) = V. Excludes odd degrees and
+        all geometric/arithmetic applications.
+acknowledgements: >-
+  Uses Mathlib v4.35.0 (including Mathlib.Combinatorics.Enumerative.Catalan.Basic,
+  succ_mul_catalan_eq_centralBinom, LinearMap.finrank_range_add_finrank_ker,
+  Submodule.eq_of_le_of_finrank_eq, finrank_span_eq_card, and Matrix.det_fin_two).

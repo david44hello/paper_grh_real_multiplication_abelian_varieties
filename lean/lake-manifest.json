@@ -111,7 +111,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "rm_sato_tate",
+  "name": "rational_noncrossing_basis",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }

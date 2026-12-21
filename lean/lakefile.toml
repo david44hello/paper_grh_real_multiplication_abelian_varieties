@@ -1,9 +1,10 @@
 # Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-name = "rm_sato_tate"
+name = "rational_noncrossing_basis"
 version = "0.1.0"
-defaultTargets = ["RMSatoTate"]
+defaultTargets = ["RationalNoncrossingBasis", "RegistrySolution"]
 
 [leanOptions]
+pp.unicode.fun = true
 autoImplicit = false
 relaxedAutoImplicit = false
 
@@ -13,7 +14,10 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.35.0"
 
 [[lean_lib]]
-name = "RMSatoTate"
-globs = ["RMSatoTate", "RMSatoTate.+"]
-leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
-weakLeanArgs = ["-j1"]
+name = "RationalNoncrossingBasis"
+
+[[lean_lib]]
+name = "RegistryChallenge"
+
+[[lean_lib]]
+name = "RegistrySolution"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 #
-# Usage: bash scripts/kernel_replay.sh (after building RMSatoTate).
+# Usage: bash scripts/kernel_replay.sh (after building RationalNoncrossingBasis).
 # Runs the complete replay sequentially. Exit 0 requires all module checks,
 # complete safe-name coverage, and acceptance of one export by all six checkers.
 # Logs, inventories, the export and its analysis stay in .lake/kernel_replay/run.*.
@@ -14,7 +14,7 @@ PROJECT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 WORK_DIR=
 CHECKER_TIME_LIMIT_SECONDS=2400
 MEMORY_WARN_KB=8000000
-LIB_NAME=RMSatoTate
+LIB_NAME=RationalNoncrossingBasis
 EXTRA_LIB_DIRS=()
 EXPORT_CHECKERS=("leanchecker --from-export" "leanchecker-paranoid --from-export" "lean4lean --import"
                  "nanoda" "con-leche --verified" "con-ron --verified")
