@@ -2,11 +2,11 @@
 
 **Author:** Dave Goel ([ORCID: 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))
 
-**Preprint (v3, 24 pages):** [grh_real_multiplication_abelian_varieties_v3.pdf](grh_real_multiplication_abelian_varieties_v3.pdf) · [grh_real_multiplication_abelian_varieties_v3.tex](grh_real_multiplication_abelian_varieties_v3.tex)
-**Zenodo DOI (latest):** https://doi.org/10.5281/zenodo.25459804 (v3: https://doi.org/10.5281/zenodo.25514591 ; v2: https://doi.org/10.5281/zenodo.25468064 ; v1: https://doi.org/10.5281/zenodo.25459805 )
+**Preprint (v4, 25 pages):** [grh_real_multiplication_abelian_varieties_v4.pdf](grh_real_multiplication_abelian_varieties_v4.pdf) · [grh_real_multiplication_abelian_varieties_v4.tex](grh_real_multiplication_abelian_varieties_v4.tex)
+**Zenodo DOI (latest):** https://doi.org/10.5281/zenodo.25459804 (v4: https://doi.org/10.5281/zenodo.25522508 ; v3: https://doi.org/10.5281/zenodo.25514591 ; v2: https://doi.org/10.5281/zenodo.25468064 ; v1: https://doi.org/10.5281/zenodo.25459805 )
 **Hexagon preprint:** https://hexagonmath.org/2612.05217
 **MathPreprints master record:** https://mathpreprints.org/CMRJN.RQELC
-**Lean 4 formalization (`v2`):** [`lean/`](https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/v2/lean)
+**Lean 4 formalization (`v4`, `.lean` code unchanged from `v2`):** [`lean/`](https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/v4/lean)
 **Timestamp proofs:** [`timestamps/`](https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/main/timestamps)
 
 ## Abstract
@@ -15,7 +15,7 @@ Beyond elliptic curves, quantitative joint Sato–Tate equidistribution, the str
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/v2/lean (checked with `lake comparator` using `nanoda` 0.4.32). 23 of 54 checked statements are proved unconditionally (components of Proposition 2.1, Theorem 2.2, Corollary 2.3, Lemmas 3.1–3.3, Section 3.2 Clifford orbit trace matching, Theorems 3.4–3.6, Theorem 4.1, Remark 4.2, and a 10-case non-vacuity suite), and 31 (covering the remaining deductions in Proposition 2.1, Theorem 2.2, Corollary 2.3, Lemmas 3.1–3.2, Theorems 3.4–3.6, Theorem 4.1, and Lemma 4.3) are proved from explicit cited results and arithmetic-geometry realization interfaces (Chen's restriction-family construction, OpenAI's rectangle estimates, Mumford–Tate and compact representation inputs, Lefschetz and cycle-class realizations, automorphy, Brauer and epsilon induction, local functional equations, and open-strip Dedekind zeta ERH) passed as theorem inputs (not formalized in Lean, and not custom Lean axioms).
+Lean 4 source: https://github.com/david44hello/paper_grh_real_multiplication_abelian_varieties/tree/v4/lean (checked with `lake comparator` using `nanoda` 0.4.32). 20 of 54 checked statements (general components of Proposition 2.1 through Theorem 4.1, Remark 4.2's Lie-algebra pairing dimension, and a 10-case non-vacuity suite) are proved unconditionally as general mathematical results, 33 (including Section 3.2 Clifford orbit trace matching, Proposition 2.1's special-fibre centralizer application, and abstract conditional formulations of Proposition 2.1 through Lemma 4.3) are proved conditionally from cited results, standard facts, arithmetic-geometry realization assumptions, and intermediate arguments of this paper (concerning prime correlations, monodromy and Frobenius comparison, algebraic cycles, automorphy descent, local factors, and Laplace transforms) passed as theorem inputs (not formalized in Lean, and not custom Lean axioms), and 1 (Remark 4.2) uses the pole formula encoded in the definitions and proves the fixed-space identity for even exponents. The arithmetic realizations of the main theorems are not formalized in Lean.
 
 ## Rights
 
